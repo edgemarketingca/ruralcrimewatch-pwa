@@ -41,7 +41,9 @@
   },
   "pnpm": {
     "overrides": {
-      "tar": "^8.1.6"
+      "tar": "^8.1.6",
+      "cross-spawn": "^7.1.2",
+      "@nuxtjs/mdc": "^0.13.5"
     }
   }
 }
