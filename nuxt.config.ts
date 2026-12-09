@@ -17,7 +17,7 @@ export default defineNuxtConfig({
     keepalive: true,
   },
   
-  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/color-mode', '@nuxthq/studio', '@nuxt/content', '@vueuse/nuxt', 'nuxt-icon', 'nuxt-gtag'],
+  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/color-mode', '@nuxt/content', '@vueuse/nuxt', 'nuxt-icon', 'nuxt-gtag'],
   
   tailwindcss: {
     configPath: 'tailwind.config.ts',
