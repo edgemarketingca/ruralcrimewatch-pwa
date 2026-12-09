@@ -5,9 +5,11 @@ defineProps<{
 </script>
 
 <template>
+  <!-- Size and placement come from the page's grid; tiles are at least 18rem tall -->
   <NuxtLink
     :to="item._path"
-    class="relative group grid w-full min-h-full h-72 lg:col-span-1 col-span-3 flex-col items-center justify-center overflow-hidden rounded-xl bg-neutral-900 bg-clip-border text-center hover:border border-primary"
+    :target="item.target"
+    class="relative group grid w-full h-full min-h-72 flex-col items-center justify-center overflow-hidden rounded-xl bg-neutral-900 bg-clip-border text-center hover:border border-primary"
     :class="{ 'md:items-center': item.description }"
   >
     <div
