@@ -29,14 +29,6 @@ function getThumbnail(item: {} | undefined) {
       <div />
     </div>
 
-    <section class="grid grid-cols-1 gap-2 p-4">
-    
-      <NuxtLink title="Signup for our Newsletter" to="https://www.ruralcrimewatch.ab.ca/join-our-newsletter" target="_blank" class="titleheading bg-gray-200 p-2 rounded-lg text-center !text-black hover:bg-primary transition" external>
-        Signup for our Newsletter - Join Today!
-      </NuxtLink>
-      
-    </section>
-    
     <section class="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-8 place-items-center items-stretch text-black dark:text-white pb-10">
        
       <!-- Goal: display full list of news articles, with pagination -->

@@ -43,6 +43,13 @@ export const menu: Menu[] = [
     target: '_blank',
     _path: 'https://www.levelupwithjamie.ca',
   },
+  {
+    title: 'Join Our Newsletter',
+    metatitle: 'Join Our Newsletter',
+    icon: 'ph:envelope-simple-duotone',
+    target: '_blank',
+    _path: 'https://www.ruralcrimewatch.ab.ca/join-our-newsletter',
+  },
 ]
 
 export const mobileMenu: Menu[] = [
