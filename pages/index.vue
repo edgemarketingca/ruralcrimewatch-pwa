@@ -142,6 +142,19 @@ function getThumbnail(item: {} | undefined) {
 .home-carousel .carousel__track {
   height: 100%;
 }
+
+/* Desktop: rows are 300-400px tall. The carousel is square where that fits
+   and otherwise fills its two rows, so it never overflows into the hub row
+   or leaves a gap below it. */
+@media (min-width: 1024px) {
+  .home-grid {
+    grid-auto-rows: minmax(300px, 400px);
+  }
+  .home-carousel {
+    min-height: 100%;
+    max-height: 100%;
+  }
+}
 .carousel__icon { 
   fill: #fff; 
 }
