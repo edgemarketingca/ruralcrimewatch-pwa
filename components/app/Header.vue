@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { socials } from '~/constants'
 
-const { menus } = await useMenu()
+const { appMenus, externalMenus } = await useMenu()
 const open = ref(false)
 </script>
 
@@ -21,6 +21,14 @@ const open = ref(false)
         </button>
       </div>
     </div>
-    <AppNav v-show="open" v-model:open="open" :items="menus" class="space-y-2 pb-4 pt-4 mt-4 border-t border-gray-400/20" />
+    <div v-show="open" class="pb-4 pt-4 mt-4 border-t border-gray-400/20">
+      <AppNav v-model:open="open" :items="appMenus" class="space-y-2" />
+      <template v-if="externalMenus.length">
+        <h2 class="mt-5 mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-white/60">
+          External Resources
+        </h2>
+        <AppNav v-model:open="open" :items="externalMenus" class="space-y-2" />
+      </template>
+    </div>
   </nav>
 </template>

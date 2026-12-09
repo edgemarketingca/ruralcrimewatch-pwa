@@ -29,6 +29,7 @@ const model = useVModel(props, 'open')
         <span v-if="!collapsed" class="ms-3">
           {{ item.title }}
         </span>
+        <span v-if="item.target === '_blank'" class="sr-only">(opens in a new tab)</span>
       </NuxtLink>
     </li>
     <slot />
