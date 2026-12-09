@@ -23,12 +23,12 @@
     "@vite-pwa/nuxt": "^0.5.0",
     "@vueuse/nuxt": "^10.7.2",
     "eslint": "^8.56.0",
-    "nuxt": "^3.10.0",
-    "nuxt-icon": "^0.6.8",
+    "nuxt": "^3.21.11",
     "nuxt-gtag": "^3.0.2",
+    "nuxt-icon": "^0.6.8",
     "sass": "^1.71.1",
-    "vue": "^3.4.15",
-    "vue-router": "^4.2.5",
+    "vue": "^3.5.47",
+    "vue-router": "^4.6.5",
     "vue3-carousel": "^0.3.1",
     "xml2js": "^0.6.2"
   },
@@ -38,5 +38,10 @@
     "leaflet": "^1.9.4",
     "leaflet-draw": "^1.0.4",
     "node-html-parser": "^6.1.13"
+  },
+  "pnpm": {
+    "overrides": {
+      "tar": "^8.1.6"
+    }
   }
 }
