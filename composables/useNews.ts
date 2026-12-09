@@ -1,6 +1,17 @@
 import { parseString } from 'xml2js'
 import type { Article, Channel, NewsRSS } from '~/types'
 
+// The CMS gives dates as "2026-12-03 07:24:00". Older Safari versions
+// cannot parse a date with a space, so use the ISO "T" form before comparing.
+function isPublished(page: any, now = new Date()) {
+  const date = page?.version?.data?.date_public
+  return Boolean(date) && new Date(String(date).replace(' ', 'T')) < now
+}
+
+function isNewsArticle(page: any) {
+  return Boolean(page?.path?.includes('/news/articles/'))
+}
+
 export async function useNews() {
 
   const now = new Date();
@@ -8,7 +19,7 @@ export async function useNews() {
     method: 'POST',
     //transform: (data) => data.filter((page: any) => page.path.includes('/news/articles/')).slice(0,10)
     transform: (data) => {
-      return data.filter((page: any) => (page.path.includes('/news/articles/'))).filter((page: any) => (new Date(page.version.data.date_public) < now)).slice(0, 10)
+      return data.filter((page: any) => isNewsArticle(page) && isPublished(page, now)).slice(0, 10)
     }
   })
 
@@ -48,7 +59,7 @@ export async function useNewsList() {
     method: 'POST',
     //transform: (data) => data.filter((page: any) => page.path.includes('/news/articles/')).slice(0,30)
     transform: (data) => {
-      return data.filter((page: any) => (page.path.includes('/news/articles/'))).filter((page: any) => (new Date(page.version.data.date_public) < now)).slice(0, 30)
+      return data.filter((page: any) => isNewsArticle(page) && isPublished(page, now)).slice(0, 30)
     }
   })
 
@@ -56,6 +67,24 @@ export async function useNewsList() {
     newslist,
     errorlist,
     pendinglist,
+  }
+}
+
+// Finds a published news article by its path in the full page list (not the
+// 30-item list the News page shows). Null when the path is not a published
+// article. Call useArticle(summary.id) after it, from the page itself: Nuxt
+// composables lose their context after an await inside another composable.
+export async function useNewsArticleSummary(path: string) {
+  const { data: summary } = await useFetch('/api/pages', {
+    method: 'POST',
+    key: `news-article-summary:${path}`,
+    transform: (data: any[]) => data?.find((page: any) =>
+      page.path === path && isNewsArticle(page) && isPublished(page),
+    ) ?? null,
+  })
+
+  return {
+    summary,
   }
 }
 

@@ -185,11 +185,6 @@ padding: 55px 0 0 0; }
      .content-page  .ccm-layout-column-inner {
         margin: 55px 0 !important;
       }
-    }
-   .content-page  .ccm-layout-column-inner {
-      margin-top: 25px !important;
-      margin-bottom: 25px !important;
-    }
     .vertical .ccm-layout-column {
       float: none !important;
       display: inline-block;
