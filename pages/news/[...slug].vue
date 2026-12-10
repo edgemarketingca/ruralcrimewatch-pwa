@@ -82,6 +82,7 @@ useSeoMeta({
 // define, so articles look the same however the visitor arrived.
 $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, sans-serif;
 $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+$card-gap: 24px;
 
 .content-page.news-article {
   font-family: $text-font;
@@ -247,30 +248,55 @@ $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
       margin: 55px 0 !important;
     }
 
-    // Checkpoint boxes: cards with a check mark, used for tips lists.
+    // Checkpoint boxes: cards with a check mark, used for tips lists. Cards
+    // in a row and stacked rows share one gap, and a row of three spans the
+    // same width as a full-width card, so all outer edges line up.
     .chkbx {
-      margin: 35px auto;
+      margin: 35px 0;
+
+      // Consecutive card rows: same gap as between cards in a row.
+      &:has(+ .chkbx) {
+        margin-bottom: 0;
+      }
+
+      & + .chkbx {
+        margin-top: $card-gap;
+      }
+
+      .ccm-layout {
+        display: flex;
+        flex-direction: column;
+        gap: $card-gap;
+      }
 
       .ccm-layout-column {
         background: #fff;
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
         border: 0;
-        padding: 55px 35px 35px 35px;
+        padding: 35px;
         color: #272727;
         border-radius: 0;
-        margin: 10px auto;
+        margin: 0;
         position: relative;
         box-sizing: border-box;
 
+        // Black check in a yellow box (brand yellow, readable in both themes;
+        // a yellow check alone would be too faint on a white card).
         &::before {
           content: '\f00c';
           font-family: 'Font Awesome 6 Free';
           font-weight: 900;
-          padding: 12px;
-          font-size: 1.5rem;
+          font-size: 1.25rem;
+          line-height: 1;
+          width: 2.75rem;
+          height: 2.75rem;
           margin: 0;
+          padding: 0;
           display: inline-flex;
-          text-align: center;
+          align-items: center;
+          justify-content: center;
+          border-radius: 0.5rem;
+          background: #facc15;
           color: #000;
         }
       }
@@ -339,23 +365,21 @@ $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
         margin-right: 4%;
       }
 
+      // Equal columns separated by a gap (not side margins), so the row's
+      // outer edges line up with full-width content above and below.
       .thirds-layout {
         display: flex;
+        flex-direction: row;
         text-align: inherit;
         align-content: flex-start;
-        flex-wrap: wrap;
+        gap: 2rem;
 
         .thirds {
           width: auto;
           text-align: inherit;
-          margin: 15px 3%;
-          flex: 3;
-          display: inline;
-        }
-
-        .thirds:nth-child(2) {
-          margin-left: 3%;
-          margin-right: 3%;
+          margin: 0;
+          flex: 1 1 0;
+          display: block;
         }
       }
 
@@ -372,15 +396,12 @@ $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
         margin-bottom: 25px !important;
       }
 
-      .chkbx .thirds.ccm-layout-column {
-        margin: 15px 1%;
-        flex: 1;
-        flex-basis: 25% !important;
+      .chkbx .thirds-layout {
+        gap: $card-gap;
       }
 
-      .chkbx .thirds-layout .thirds:nth-child(2) {
-        margin-left: 1%;
-        margin-right: 1%;
+      .chkbx .thirds.ccm-layout-column {
+        width: auto !important;
       }
     }
 
@@ -418,10 +439,6 @@ $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
     background: rgb(38 38 38);
     color: #fff;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
-
-    &::before {
-      color: #facc15;
-    }
   }
 }
 </style>
