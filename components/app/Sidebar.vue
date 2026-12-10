@@ -43,12 +43,23 @@ const { appMenus, externalMenus } = await useMenu()
       </div>
       <div>
         <div class="border-t border-gray-400/30 my-4" />
-        <div class="flex justify-center gap-4" style="flex-direction: row; flex-wrap: wrap;">
-          <NuxtLink v-for="item of socials" :key="item.title" role="button" :title="item.title" :to="item._path" target="_blank" external>
-            <Icon class="w-6 h-6 !text-gray-900 dark:!text-white padding:2px" :name="item.icon" />
+        <!-- Social links and theme toggle share one icon-button style: a padded
+             rounded box that turns yellow with a black icon on hover/focus. -->
+        <div class="flex flex-row flex-wrap justify-center gap-1">
+          <NuxtLink
+            v-for="item of socials"
+            :key="item.title"
+            :title="item.title"
+            :aria-label="item.title"
+            :to="item._path"
+            target="_blank"
+            external
+            class="sidebar-icon-btn"
+          >
+            <Icon class="w-6 h-6" :name="item.icon" />
           </NuxtLink>
 
-          <AppColorMode class="padding:2px !text-gray-900 dark:!text-white rounded-lg hover:bg-yellow-400 hover:text-black dark:hover:!text-black transition" :class="{ 'justify-center': collapsed }">
+          <AppColorMode class="sidebar-icon-btn">
             <!-- <span v-if="!collapsed" class="capitalize ms-3">
                 {{ $colorMode.preference }}
               </span> -->
@@ -77,3 +88,12 @@ const { appMenus, externalMenus } = await useMenu()
     </div>
   </aside>
 </template>
+
+<style>
+.sidebar-icon-btn {
+  @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-gray-900 transition-colors
+    hover:bg-yellow-400 hover:text-black
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400
+    dark:text-white dark:hover:text-black;
+}
+</style>

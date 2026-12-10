@@ -10,7 +10,8 @@ function toggleMode() {
 </script>
 
 <template>
-  <button class="text-white" title="Switch Theme" @click="toggleMode">
+  <!-- Colours and hover come from the parent (sidebar or mobile header). -->
+  <button class="inline-flex items-center justify-center" title="Switch Theme" @click="toggleMode">
     <Icon v-if="colorMode.preference === 'dark'" class="w-6 h-6" name="ph:moon-duotone" />
     <Icon v-else-if="colorMode.preference === 'light'" class="w-6 h-6" name="ph:sun-duotone" />
     <slot />
