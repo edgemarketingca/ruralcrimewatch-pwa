@@ -1,6 +1,3 @@
-import { parseString } from 'xml2js'
-import type { Article, Channel, NewsRSS } from '~/types'
-
 // The CMS gives dates as "2026-12-03 07:24:00". Older Safari versions
 // cannot parse a date with a space, so use the ISO "T" form before comparing.
 function isPublished(page: any, now = new Date()) {
@@ -13,14 +10,13 @@ function isNewsArticle(page: any) {
 }
 
 export async function useNews() {
-
-  const now = new Date();
+  const now = new Date()
   const { data: news, pending, error } = await useFetch('/api/pages', {
     method: 'POST',
-    //transform: (data) => data.filter((page: any) => page.path.includes('/news/articles/')).slice(0,10)
+    // transform: (data) => data.filter((page: any) => page.path.includes('/news/articles/')).slice(0,10)
     transform: (data) => {
       return data.filter((page: any) => isNewsArticle(page) && isPublished(page, now)).slice(0, 10)
-    }
+    },
   })
 
   // const { data: news, pending, error } = await useFetch('https://www.ruralcrimewatch.ab.ca/rss/bulletinboard', {
@@ -53,14 +49,13 @@ export async function useNews() {
 }
 
 export async function useNewsList() {
-
-  const now = new Date();
+  const now = new Date()
   const { data: newslist, pendinglist, errorlist } = await useFetch('/api/pages', {
     method: 'POST',
-    //transform: (data) => data.filter((page: any) => page.path.includes('/news/articles/')).slice(0,30)
+    // transform: (data) => data.filter((page: any) => page.path.includes('/news/articles/')).slice(0,30)
     transform: (data) => {
       return data.filter((page: any) => isNewsArticle(page) && isPublished(page, now)).slice(0, 30)
-    }
+    },
   })
 
   return {
@@ -98,18 +93,4 @@ export async function useArticle(id: number) {
     error,
     pending,
   }
-}
-
-function getImage(text: string) {
-  const regex = /<img src="(.*?)"/
-  const match = text.match(regex)
-
-  if (match && match[1])
-    return match[1]
-  else
-    return 'Image source not found'
-}
-
-function getDescription(text: string) {
-  return text.replace(/<p><img src=".*?" \/><\/p>/g, '')
 }

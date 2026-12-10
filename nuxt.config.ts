@@ -2,22 +2,22 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      title: "Alberta Provincial Rural Crime Watch",
+      title: 'Alberta Provincial Rural Crime Watch',
       meta: [
         { name: 'robots', content: 'index, follow' },
-      ], 
-      
-      link: [ 
+      ],
+
+      link: [
         { rel: 'icon', href: '/favicon.ico' },
         { rel: 'apple-touch-icon', href: '/icons/192.png' },
         { rel: 'manifest', href: '/manifest.json' },
         { rel: 'stylesheet', href: '/appstyles.css' },
       ],
-      
+
     },
     keepalive: true,
   },
-  
+
   modules: ['@nuxtjs/tailwindcss', '@nuxtjs/color-mode', '@nuxt/content', '@vueuse/nuxt', '@nuxt/icon', 'nuxt-gtag'],
 
   // Use Node's built-in SQLite (Node 22.5+, Vercel runs 24) instead of the
@@ -62,12 +62,12 @@ export default defineNuxtConfig({
   gtag: {
     id: 'G-VPRLB74ECH',
   },
-  
+
   loadingIndicator: {
     name: '~/composables/loading.html',
-    img: '/icons/192.png'
+    img: '/icons/192.png',
   },
-  
+
   devtools: {
     enabled: true,
   },

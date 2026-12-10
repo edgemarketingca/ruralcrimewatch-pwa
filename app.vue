@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { useWindowScroll } from '@vueuse/core'
-import '@fortawesome/fontawesome-free/css/all.css';
+import '@fortawesome/fontawesome-free/css/all.css'
 
 const { y } = useWindowScroll()
 const { collapsed } = useSidebar()
-  
+
 useSeoMeta({
   title: 'Alberta Rural Crime Watch | Rural Crime Prevention Alberta',
   ogTitle: 'Alberta Rural Crime Watch | Rural Crime Prevention Alberta',
@@ -15,6 +15,7 @@ useSeoMeta({
   robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
 })
 </script>
+
 <template>
   <Html lang="en">
     <Body class="bg-white dark:bg-black">

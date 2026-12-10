@@ -1,3 +1,3 @@
 <template>
- <BoundaryMap />
+  <BoundaryMap />
 </template>

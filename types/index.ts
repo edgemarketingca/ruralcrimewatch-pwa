@@ -1,7 +1,7 @@
 export interface NewsRSS {
   rss: {
     $: {
-      version: string
+      'version': string
       'xmlns:slash': string
     }
     channel: Channel[]
@@ -17,11 +17,11 @@ export interface Channel {
     link: string[]
   }
   item: {
-    title: string[]
-    description: string[]
-    pubDate: string[]
-    link: string[]
-    guid: string[]
+    'title': string[]
+    'description': string[]
+    'pubDate': string[]
+    'link': string[]
+    'guid': string[]
     'slash:comments': string[]
   }[]
 }

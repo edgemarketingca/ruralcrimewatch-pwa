@@ -1,11 +1,424 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue'
+import 'leaflet/dist/leaflet.js'
+import 'leaflet/dist/leaflet.css'
+import 'leaflet-draw'
+import markerIconUrl from 'leaflet/dist/images/marker-icon.png'
+import geolocation from '../services/plugins/geolocation'
+import DetachmentCoords from '../data/rcmpDetachmentCoords'
+import Detachments from '../data/detachments'
+
+// import L from "leaflet";
+
+declare const cordova: any
+declare const L: any
+
+// Public Mapbox token (pk.*), set with NUXT_PUBLIC_MAPBOX_TOKEN. Public tokens
+// are meant to be visible in the browser; restrict it to the site's URL in
+// the Mapbox account settings.
+const mapboxAccessToken = useRuntimeConfig().public.mapboxToken as string
+if (!mapboxAccessToken)
+  console.warn('Boundary map: NUXT_PUBLIC_MAPBOX_TOKEN is not set, so map tiles won\'t load.')
+let map = null as any
+const detachmentCoords = DetachmentCoords.detachments as any
+const detachmentData = Detachments.data || []
+const info = L.control()
+let geojson = {} as any
+const detail = ref('summary')
+const selected = ref<any>(null)
+let marker = {} as any
+let userLocationMarker = {}
+let zoom = 0
+const icons = {
+  default: {},
+  building: {},
+} as any
+let _div = null as any
+const mapContainer = ref(null)
+// Leaflet only measures its container on creation; re-measure when the box
+// changes size (e.g. sidebar collapse, window resize) so no grey gaps show.
+useResizeObserver(mapContainer, () => map?.invalidateSize())
+const districtColors = {
+  wad: '#b2d9e8',
+  cad: '#ffcc67',
+  sad: '#fefec8',
+  ead: '#8aca69',
+  other: 'transparent',
+}
+
+const address1 = computed(() => {
+  if (!selected.value || !selected.value.Address)
+    return 'NA'
+
+  return selected.value.Address
+})
+const address2 = computed(() => {
+  const detach = selected.value
+  if (!detach || !(detach.City && detach.Prov && detach.Postal))
+    return 'NA'
+
+  return `${detach.City}, ${detach.Prov}, ${detach.Postal}`
+})
+const mailingAddress1 = computed(() => {
+  if (!selected.value || !selected.value.Mailing_Ad)
+    return 'NA'
+
+  // Get index of first comma
+  const comma = selected.value.Mailing_Ad.indexOf(',')
+  return selected.value.Mailing_Ad.substring(0, comma)
+})
+const mailingAddress2 = computed(() => {
+  if (!selected.value || !selected.value.Mailing_Ad)
+    return 'NA'
+
+  // Get index of first comma
+  const comma = selected.value.Mailing_Ad.indexOf(',')
+  const subString = selected.value.Mailing_Ad.substring(comma + 1)
+  return subString.trim()
+})
+
+function getColor(name: string) {
+  const district = detachmentData.find(
+    x => x.Detachment.includes(name),
+  )?.District
+  // let district = this.detachmentData.find(function(x, index) {
+  //   return x.Detachment.indexOf(name) !== -1;
+  // }).District;
+
+  return district === 'WAD'
+    ? districtColors.wad
+    : district === 'CAD'
+      ? districtColors.cad
+      : district === 'SAD'
+        ? districtColors.sad
+        : district === 'EAD'
+          ? districtColors.ead
+          : districtColors.other
+}
+function getStyle(feature: any) {
+  const bgcolor = getColor(feature.properties.name)
+  // fillColor: 'repeating-linear-gradient(135deg, gray 0px, gray 5px, transparent 5px, transparent 10px, gray 10px)',
+  const styles = {
+    fillColor: bgcolor,
+    weight: 2,
+    opacity: 1,
+    color: 'white',
+    dashArray: '3',
+    fillOpacity: 0.5,
+  }
+  if (bgcolor === 'transparent') {
+    styles.fillColor = 'url(#diagonal-stripe)'
+    styles.fillOpacity = 0.2
+  }
+  return styles
+}
+function highlightFeature(e: any) {
+  const layer = e.target
+
+  layer.setStyle({
+    weight: 4,
+    color: '#666',
+    dashArray: '',
+    fillOpacity: 0.7,
+  })
+
+  if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
+    layer.bringToFront()
+  }
+}
+function resetHighlight(e: any) {
+  geojson.resetStyle(e.target)
+}
+function zoomToFeature(e: any, location: any) {
+  let layer = {} as any
+  if (!location) {
+    layer = e.target
+    map.fitBounds(e.target.getBounds())
+  }
+  else {
+    layer = location
+    if (typeof layer.getBounds === 'function') {
+      map.fitBounds(layer.getBounds())
+    }
+  }
+  if (!layer || !layer.feature || !layer.feature.properties) {
+    return
+  }
+  selected.value = detachmentData.find(
+    x => x.Detachment.includes(layer.feature.properties.name),
+  )
+  marker.setLatLng([selected.value.Lat, selected.value.Long])
+
+  const ele = document.getElementById('more-info')
+  if (ele) {
+    if (selected.value.District === 'other') {
+      ele.style.visibility = 'hidden'
+    }
+    else {
+      ele.style.visibility = 'visible'
+    }
+  }
+}
+function onEachFeature(feature: any, layer: any) {
+  const area = L.GeometryUtil.geodesicArea(layer.getLatLngs()[0])
+  const area_mapped = map_range(area, 40000000, 51000000000, 1, 10)
+  let labelSize = '' as any
+  if (area_mapped < 1.2) {
+    labelSize = 1
+  }
+  else if (area_mapped < 2.5) {
+    labelSize = 2
+  }
+  else if (area_mapped < 3) {
+    labelSize = 3
+  }
+  else if (area_mapped < 3.5) {
+    labelSize = 4
+  }
+  else if (area_mapped < 5.5) {
+    labelSize = 5
+  }
+  else {
+    labelSize = 6
+  }
+  let className = `layer-title size-${labelSize}`
+  if (layer.feature.properties.name === 'Stettler') {
+    className = 'layer-title size-3 stettler'
+  }
+  else if (layer.feature.properties.name === 'Pincher Creek') {
+    className = 'layer-title size-3 pinchercreek'
+  }
+  else if (layer.feature.properties.name === 'Cardston') {
+    className = 'layer-title size-3 cardston'
+  }
+  else if (layer.feature.properties.name === 'Leduc') {
+    className = 'layer-title size-3 leduc'
+  }
+  else if (layer.feature.properties.name === 'Slave Lake Municipal') {
+    className = 'layer-title size-3 slavelakemunicipal'
+  }
+  else if (layer.feature.properties.name === 'Lakeshore Regional') {
+    className = 'layer-title size-3 lakeshoreregional'
+  }
+  layer
+    .bindTooltip(layer.feature.properties.name, {
+      className,
+      permanent: true,
+      direction: 'center',
+    })
+    .addTo(map)
+
+  layer.on({
+    mouseover: highlightFeature,
+    mouseout: resetHighlight,
+    click: zoomToFeature,
+  })
+}
+function onMore() {
+  detail.value = detail.value === 'summary' ? 'full' : 'summary'
+}
+function onClear() {
+  selected.value = null
+  localStorage.removeItem('jurisdiction')
+  setTimeout(() => {
+    // Leave enough time for animation to run
+    detail.value = 'summary'
+  }, 300)
+}
+function getLayer(location: string) {
+  let foundLayer = {}
+  map.eachLayer((layer: any) => {
+    if (
+      layer
+      && layer.feature
+      && layer.feature.properties
+      && layer.feature.properties.name
+    ) {
+      if (layer.feature.properties.name === location) {
+        foundLayer = layer
+      }
+    }
+  })
+  return foundLayer
+}
+function map_range(value: number, low1: number, high1: number, low2: number, high2: number) {
+  return low2 + ((high2 - low2) * (value - low1)) / (high1 - low1)
+}
+function add() {
+  _div = L.DomUtil.create('div', 'info')
+  _div.innerHTML = `<h4>"K" Division RCMP</h4>
+          <div id="rcmp-crest"></div>
+          <div id="legend">
+            <div id="wad" style="background-color: ${districtColors.wad}"></div><span>WAD</span>
+            <div id="cad" style="background-color: ${districtColors.cad}"></div><span>CAD</span>
+            <div id="sad" style="background-color: ${districtColors.sad}"></div><span>SAD</span>
+            <div id="ead" style="background-color: ${districtColors.ead}"></div><span>EAD</span>
+            <div id="other" class="other-district"></div><span>Other</span>
+          </div>
+          `
+  // this.update();
+  return _div
+}
+
+const loadingState = reactive({
+  visible: false,
+  message: 'Loading...',
+})
+
+function hideLoading() {
+  loadingState.visible = false
+}
+
+function showLoading(message: string = 'Loading...') {
+  loadingState.visible = true
+  loadingState.message = message
+}
+
+// --- Visitor location (opt-in) ---------------------------------------------
+const canLocate = ref(false)
+const locationError = ref('')
+
+async function showNearestDetachment(lat: number, long: number) {
+  try {
+    showLoading('Finding nearest detachment')
+    const nearest = await Detachments.findNearest({ lat, long })
+    if (nearest != null) {
+      selected.value = nearest
+      zoomToFeature(false, getLayer(selected.value.Detachment))
+      if (typeof (userLocationMarker as any).remove === 'function')
+        (userLocationMarker as any).remove()
+      userLocationMarker = L.marker([lat, long], { icon: icons.default }).addTo(map)
+    }
+  }
+  finally {
+    hideLoading()
+  }
+}
+
+function onLocationError(error: any) {
+  hideLoading()
+  // 1 = PERMISSION_DENIED in the Geolocation API
+  locationError.value
+    = error?.code === 1
+      ? 'Location access is turned off for this site. You can allow it in your browser settings, or tap your area on the map.'
+      : 'We couldn\'t find your location. Tap your area on the map instead.'
+  console.warn('Location error:', error)
+}
+
+function locateUser() {
+  locationError.value = ''
+  showLoading('Retrieving your location')
+  if (typeof cordova !== 'undefined') {
+    geolocation
+      .getLocation()
+      .then((result: any) => showNearestDetachment(result.latitude, result.longitude))
+      .catch(onLocationError)
+  }
+  else {
+    navigator.geolocation.getCurrentPosition(
+      position => showNearestDetachment(position.coords.latitude, position.coords.longitude),
+      onLocationError,
+      { enableHighAccuracy: false, timeout: 30000 },
+    )
+  }
+}
+
+onMounted(async () => {
+  await nextTick()
+  info.onAdd = add
+
+  info.update = function () {
+    this._div.innerHTML = ''
+  }
+
+  map = L.map('map').setView([55, -113], 6)
+  L.tileLayer(
+    `https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token=${
+      mapboxAccessToken}`,
+    {
+      id: 'mapbox/streets-v11',
+      attribution: '',
+      tileSize: 512,
+      zoomOffset: -1,
+      maxZoom: 12,
+      minZoom: 5,
+    },
+  ).addTo(map)
+
+  map.on('zoomend', () => {
+    zoom = map.getZoom()
+    if (zoom < 7) {
+      marker.setLatLng([1, -1])
+    }
+    // set zoom body class
+    const bodyClasses = document.body.classList
+    for (let i = 0; i < bodyClasses.length; i++) {
+      if (bodyClasses[i].includes('zoom')) {
+        document.body.classList.remove(bodyClasses[i])
+      }
+    }
+    document.body.classList.add(`zoom${zoom}`)
+  })
+
+  info.addTo(map)
+
+  geojson = L.geoJson(detachmentCoords, {
+    style: getStyle,
+    onEachFeature,
+  }).addTo(map)
+
+  icons.default = L.icon({
+    iconUrl: markerIconUrl,
+    iconSize: [25, 41],
+    iconAnchor: [2, 2],
+    popupAnchor: [0, -2],
+  })
+
+  icons.building = L.divIcon({
+    className: 'location-icon',
+    html: '<div style=\'background-color:#4838cc;\' class=\'marker-pin\'></div><i class=\'fa fa-building awesome\'>',
+    iconSize: [30, 42],
+    iconAnchor: [15, 42],
+  })
+
+  // Location is opt-in: visitors tap "Find my nearest detachment". If they
+  // already granted this site location access before, look it up right away
+  // (no prompt is shown in that case).
+  canLocate.value = typeof cordova !== 'undefined' || !!navigator.geolocation
+  if (navigator.geolocation && navigator.permissions?.query) {
+    navigator.permissions
+      .query({ name: 'geolocation' as PermissionName })
+      .then((status) => {
+        if (status.state === 'granted')
+          locateUser()
+      })
+      .catch(() => {})
+  }
+
+  // prevent scrolling away from Alberta
+  const bounds = map.getBounds()
+  const paddedBounds = bounds
+  paddedBounds._southWest.lat = 48
+  paddedBounds._northEast.lat = 62
+  map.setMaxBounds(paddedBounds)
+
+  marker = L.marker([1, -1], { icon: icons.building }).addTo(map)
+  // this.popup = L.popup({className: 'location-popup'});
+  // this.marker.bindPopup(this.popup);
+  // this.marker.on('click', function(e, i){
+  //   this.openPopup('');
+  // });
+})
+</script>
+
 <template>
   <main>
     <div v-if="loadingState.visible" class="loading-overlay">
-      <div class="spinner"></div>
+      <div class="spinner" />
       <p>{{ loadingState.message }}</p>
     </div>
     <div class="relative">
-      <div ref="mapContainer" id="map" class="loading"></div>
+      <div id="map" ref="mapContainer" class="loading" />
       <div
         v-if="canLocate"
         class="absolute left-3 bottom-3 z-[1000] flex flex-col items-start gap-2 max-w-[calc(100%-1.5rem)]"
@@ -16,14 +429,16 @@
           class="flex items-start gap-2 rounded-lg bg-white/95 px-3 py-2 text-sm text-black shadow"
         >
           <span>{{ locationError }}</span>
-          <button type="button" class="font-bold leading-none" aria-label="Dismiss" @click="locationError = ''">&times;</button>
+          <button type="button" class="font-bold leading-none" aria-label="Dismiss" @click="locationError = ''">
+            &times;
+          </button>
         </p>
         <button
           type="button"
           class="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-black shadow hover:brightness-95"
           @click="locateUser"
         >
-          <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+          <i class="fa-solid fa-location-crosshairs" aria-hidden="true" />
           Find my nearest detachment
         </button>
       </div>
@@ -35,25 +450,26 @@
       <header class="vm-info-header row justify-between items-center col-auto">
         <h1>{{ selected == null ? "" : selected.Detachment }}</h1>
         <a
-          id="report"
           v-if="selected && selected.Comp_Phone"
-          :href="'tel:' + selected.Comp_Phone"
-          ><span>Report: </span><span>{{ selected.Comp_Phone }}</span></a
-        >
-        <button @click="onClear" class="icon-btn">
-          <i class="fas fa-times-circle icon"></i>
+          id="report"
+          :href="`tel:${selected.Comp_Phone}`"
+        ><span>Report: </span><span>{{ selected.Comp_Phone }}</span></a>
+        <button class="icon-btn" @click="onClear">
+          <i class="fas fa-times-circle icon" />
         </button>
       </header>
       <div class="vm-info-content col">
         <!-- Summary Display -->
-        <div class="vm-info-content-data phone" v-if="detail === 'summary'">
+        <div v-if="detail === 'summary'" class="vm-info-content-data phone">
           <div class="row justify-start">
             <div class="col-auto vm-phone-label">
-              <div v-if="selected && selected.Comp_Phone">Report:</div>
+              <div v-if="selected && selected.Comp_Phone">
+                Report:
+              </div>
             </div>
             <div class="col-auto">
               <div v-if="selected && selected.Comp_Phone">
-                <a :href="'tel:' + selected.Comp_Phone">{{
+                <a :href="`tel:${selected.Comp_Phone}`">{{
                   selected.Comp_Phone
                 }}</a>
               </div>
@@ -61,14 +477,16 @@
           </div>
         </div>
         <!-- Full Display -->
-        <div class="vm-info-content-data" v-if="detail === 'full'">
+        <div v-if="detail === 'full'" class="vm-info-content-data">
           <div class="row justify-start">
             <div class="col-auto vm-phone-label">
-              <div v-if="selected && selected.Comp_Phone">Report:&nbsp;</div>
+              <div v-if="selected && selected.Comp_Phone">
+                Report:&nbsp;
+              </div>
             </div>
             <div class="col-auto">
               <div v-if="selected && selected.Comp_Phone">
-                <a :href="'tel:' + selected.Comp_Phone">{{
+                <a :href="`tel:${selected.Comp_Phone}`">{{
                   selected.Comp_Phone
                 }}</a>
               </div>
@@ -103,8 +521,8 @@
           <span>{{
             detail === "full" ? "Less Information" : "More Information"
           }}</span>
-          <i class="fa-solid fa-chevron-up" v-if="detail === 'summary'"></i>
-          <i class="fa-solid fa-chevron-down" v-if="detail === 'full'"></i>
+          <i v-if="detail === 'summary'" class="fa-solid fa-chevron-up" />
+          <i v-if="detail === 'full'" class="fa-solid fa-chevron-down" />
         </button>
       </footer>
     </div>
@@ -129,414 +547,12 @@
             y="0"
             width="10"
             height="10"
-          ></image>
+          />
         </pattern>
       </defs>
     </svg>
   </main>
 </template>
-
-<script setup lang="ts">
-import { ref, computed, onMounted, reactive } from "vue";
-import "leaflet/dist/leaflet.js";
-import "leaflet/dist/leaflet.css";
-import "leaflet-draw";
-import geolocation from "../services/plugins/geolocation";
-import DetachmentCoords from "../data/rcmpDetachmentCoords";
-import Detachments from "../data/detachments";
-import markerIconUrl from "leaflet/dist/images/marker-icon.png";
-
-// import L from "leaflet";
-
-declare const cordova: any;
-declare const L: any;
-
-// Public Mapbox token (pk.*), set with NUXT_PUBLIC_MAPBOX_TOKEN. Public tokens
-// are meant to be visible in the browser; restrict it to the site's URL in
-// the Mapbox account settings.
-const mapboxAccessToken = useRuntimeConfig().public.mapboxToken as string;
-if (!mapboxAccessToken)
-  console.warn("Boundary map: NUXT_PUBLIC_MAPBOX_TOKEN is not set, so map tiles won't load.");
-let map = null as any;
-const detachmentCoords = DetachmentCoords.detachments as any;
-const detachmentData = Detachments.data || [];
-const info = L.control();
-let geojson = {} as any;
-const detail = ref("summary");
-const selected = ref<any>(null);
-let marker = {} as any;
-let userLocationMarker = {};
-const popup = {};
-let zoom = 0;
-const tooltips = {};
-const icons = {
-  default: {},
-  building: {},
-} as any;
-let _div = null as any;
-const mapContainer = ref(null);
-// Leaflet only measures its container on creation; re-measure when the box
-// changes size (e.g. sidebar collapse, window resize) so no grey gaps show.
-useResizeObserver(mapContainer, () => map?.invalidateSize());
-const districtColors = {
-  wad: "#b2d9e8",
-  cad: "#ffcc67",
-  sad: "#fefec8",
-  ead: "#8aca69",
-  other: "transparent",
-};
-
-const address1 = computed(() => {
-  if (!selected.value || !selected.value.Address) return "NA";
-
-  return selected.value.Address;
-});
-const address2 = computed(() => {
-  let detach = selected.value;
-  if (!detach || !(detach.City && detach.Prov && detach.Postal)) return "NA";
-
-  return `${detach.City}, ${detach.Prov}, ${detach.Postal}`;
-});
-const mailingAddress1 = computed(() => {
-  if (!selected.value || !selected.value.Mailing_Ad) return "NA";
-
-  // Get index of first comma
-  const comma = selected.value.Mailing_Ad.indexOf(",");
-  return selected.value.Mailing_Ad.substring(0, comma);
-});
-const mailingAddress2 = computed(() => {
-  if (!selected.value || !selected.value.Mailing_Ad) return "NA";
-
-  // Get index of first comma
-  const comma = selected.value.Mailing_Ad.indexOf(",");
-  let subString = selected.value.Mailing_Ad.substring(comma + 1);
-  return subString.trim();
-});
-
-const getColor = (name: string) => {
-  let district = detachmentData.find(
-    (x) => x.Detachment.indexOf(name) !== -1
-  )?.District;
-  // let district = this.detachmentData.find(function(x, index) {
-  //   return x.Detachment.indexOf(name) !== -1;
-  // }).District;
-
-  return district === "WAD"
-    ? districtColors.wad
-    : district === "CAD"
-    ? districtColors.cad
-    : district === "SAD"
-    ? districtColors.sad
-    : district === "EAD"
-    ? districtColors.ead
-    : districtColors.other;
-};
-const getStyle = (feature: any) => {
-  let bgcolor = getColor(feature.properties.name);
-  //fillColor: 'repeating-linear-gradient(135deg, gray 0px, gray 5px, transparent 5px, transparent 10px, gray 10px)',
-  let styles = {
-    fillColor: bgcolor,
-    weight: 2,
-    opacity: 1,
-    color: "white",
-    dashArray: "3",
-    fillOpacity: 0.5,
-  };
-  if (bgcolor === "transparent") {
-    styles.fillColor = "url(#diagonal-stripe)";
-    styles.fillOpacity = 0.2;
-  }
-  return styles;
-};
-const highlightFeature = (e: any) => {
-  var layer = e.target;
-
-  layer.setStyle({
-    weight: 4,
-    color: "#666",
-    dashArray: "",
-    fillOpacity: 0.7,
-  });
-
-  if (!L.Browser.ie && !L.Browser.opera && !L.Browser.edge) {
-    layer.bringToFront();
-  }
-};
-const resetHighlight = (e: any) => {
-  geojson.resetStyle(e.target);
-};
-const zoomToFeature = (e: any, location: any) => {
-  var layer = {} as any;
-  if (!location) {
-    layer = e.target;
-    map.fitBounds(e.target.getBounds());
-  } else {
-    layer = location;
-    if (typeof layer.getBounds === "function") {
-      map.fitBounds(layer.getBounds());
-    }
-  }
-  if (!layer || !layer.feature || !layer.feature.properties) {
-    return;
-  }
-  selected.value = detachmentData.find(
-    (x) => x.Detachment.indexOf(layer.feature.properties.name) !== -1
-  );
-  marker.setLatLng([selected.value.Lat, selected.value.Long]);
-
-  const ele = document.getElementById("more-info");
-  if (ele) {
-    if (selected.value.District === "other") {
-      ele.style.visibility = "hidden";
-    } else {
-      ele.style.visibility = "visible";
-    }
-  }
-};
-const onEachFeature = (feature: any, layer: any) => {
-  let area = L.GeometryUtil.geodesicArea(layer.getLatLngs()[0]);
-  let area_mapped = map_range(area, 40000000, 51000000000, 1, 10);
-  let labelSize = "" as any;
-  if (area_mapped < 1.2) {
-    labelSize = 1;
-  } else if (area_mapped < 2.5) {
-    labelSize = 2;
-  } else if (area_mapped < 3) {
-    labelSize = 3;
-  } else if (area_mapped < 3.5) {
-    labelSize = 4;
-  } else if (area_mapped < 5.5) {
-    labelSize = 5;
-  } else {
-    labelSize = 6;
-  }
-  let className = "layer-title size-" + labelSize;
-  if (layer.feature.properties.name === "Stettler") {
-    className = "layer-title size-3 stettler";
-  } else if (layer.feature.properties.name === "Pincher Creek") {
-    className = "layer-title size-3 pinchercreek";
-  } else if (layer.feature.properties.name === "Cardston") {
-    className = "layer-title size-3 cardston";
-  } else if (layer.feature.properties.name === "Leduc") {
-    className = "layer-title size-3 leduc";
-  } else if (layer.feature.properties.name === "Slave Lake Municipal") {
-    className = "layer-title size-3 slavelakemunicipal";
-  } else if (layer.feature.properties.name === "Lakeshore Regional") {
-    className = "layer-title size-3 lakeshoreregional";
-  }
-  layer
-    .bindTooltip(layer.feature.properties.name, {
-      className: className,
-      permanent: true,
-      direction: "center",
-    })
-    .addTo(map);
-
-  layer.on({
-    mouseover: highlightFeature,
-    mouseout: resetHighlight,
-    click: zoomToFeature,
-  });
-};
-const onMore = () => {
-  detail.value = detail.value === "summary" ? "full" : "summary";
-};
-const onClear = () => {
-  selected.value = null;
-  localStorage.removeItem("jurisdiction");
-  setTimeout(() => {
-    // Leave enough time for animation to run
-    detail.value = "summary";
-  }, 300);
-};
-const getLayer = (location: string) => {
-  let foundLayer = {};
-  map.eachLayer(function (layer: any) {
-    if (
-      layer &&
-      layer.feature &&
-      layer.feature.properties &&
-      layer.feature.properties.name
-    ) {
-      if (layer.feature.properties.name === location) {
-        foundLayer = layer;
-      }
-    }
-  });
-  return foundLayer;
-};
-const map_range = (
-  value: number,
-  low1: number,
-  high1: number,
-  low2: number,
-  high2: number
-) => {
-  return low2 + ((high2 - low2) * (value - low1)) / (high1 - low1);
-};
-const add = () => {
-  _div = L.DomUtil.create("div", "info");
-  _div.innerHTML = `<h4>"K" Division RCMP</h4>
-          <div id="rcmp-crest"></div>
-          <div id="legend">
-            <div id="wad" style="background-color: ${districtColors.wad}"></div><span>WAD</span>
-            <div id="cad" style="background-color: ${districtColors.cad}"></div><span>CAD</span>
-            <div id="sad" style="background-color: ${districtColors.sad}"></div><span>SAD</span>
-            <div id="ead" style="background-color: ${districtColors.ead}"></div><span>EAD</span>
-            <div id="other" class="other-district"></div><span>Other</span>
-          </div>
-          `;
-  // this.update();
-  return _div;
-};
-
-const loadingState = reactive({
-  visible: false,
-  message: "Loading...",
-});
-
-const hideLoading = () => {
-  loadingState.visible = false;
-};
-
-const showLoading = (message: string = "Loading...") => {
-  loadingState.visible = true;
-  loadingState.message = message;
-};
-
-// --- Visitor location (opt-in) ---------------------------------------------
-const canLocate = ref(false);
-const locationError = ref("");
-
-const showNearestDetachment = async (lat: number, long: number) => {
-  try {
-    showLoading("Finding nearest detachment");
-    const nearest = await Detachments.findNearest({ lat, long });
-    if (nearest != null) {
-      selected.value = nearest;
-      zoomToFeature(false, getLayer(selected.value.Detachment));
-      if (typeof (userLocationMarker as any).remove === "function")
-        (userLocationMarker as any).remove();
-      userLocationMarker = L.marker([lat, long], { icon: icons.default }).addTo(map);
-    }
-  } finally {
-    hideLoading();
-  }
-};
-
-const onLocationError = (error: any) => {
-  hideLoading();
-  // 1 = PERMISSION_DENIED in the Geolocation API
-  locationError.value =
-    error?.code === 1
-      ? "Location access is turned off for this site. You can allow it in your browser settings, or tap your area on the map."
-      : "We couldn't find your location. Tap your area on the map instead.";
-  console.warn("Location error:", error);
-};
-
-const locateUser = () => {
-  locationError.value = "";
-  showLoading("Retrieving your location");
-  if (typeof cordova !== "undefined") {
-    geolocation
-      .getLocation()
-      .then((result: any) => showNearestDetachment(result.latitude, result.longitude))
-      .catch(onLocationError);
-  } else {
-    navigator.geolocation.getCurrentPosition(
-      (position) => showNearestDetachment(position.coords.latitude, position.coords.longitude),
-      onLocationError,
-      { enableHighAccuracy: false, timeout: 30000 }
-    );
-  }
-};
-
-onMounted(async () => {
-  await nextTick();
-  info.onAdd = add;
-
-  info.update = function (props: any) {
-    this._div.innerHTML = "";
-  };
-
-  map = L.map("map").setView([55, -113], 6);
-  L.tileLayer(
-    "https://api.mapbox.com/styles/v1/{id}/tiles/{z}/{x}/{y}?access_token=" +
-      mapboxAccessToken,
-    {
-      id: "mapbox/streets-v11",
-      attribution: "",
-      tileSize: 512,
-      zoomOffset: -1,
-      maxZoom: 12,
-      minZoom: 5,
-    }
-  ).addTo(map);
-
-  map.on("zoomend", () => {
-    zoom = map.getZoom();
-    if (zoom < 7) {
-      marker.setLatLng([1, -1]);
-    }
-    // set zoom body class
-    let bodyClasses = document.body.classList;
-    for (var i = 0; i < bodyClasses.length; i++) {
-      if (bodyClasses[i].indexOf("zoom") != -1) {
-        document.body.classList.remove(bodyClasses[i]);
-      }
-    }
-    document.body.classList.add("zoom" + zoom);
-  });
-
-  info.addTo(map);
-
-  geojson = L.geoJson(detachmentCoords, {
-    style: getStyle,
-    onEachFeature: onEachFeature,
-  }).addTo(map);
-
-  icons.default = L.icon({
-    iconUrl: markerIconUrl,
-    iconSize: [25, 41],
-    iconAnchor: [2, 2],
-    popupAnchor: [0, -2],
-  });
-
-  icons.building = L.divIcon({
-    className: "location-icon",
-    html: "<div style='background-color:#4838cc;' class='marker-pin'></div><i class='fa fa-building awesome'>",
-    iconSize: [30, 42],
-    iconAnchor: [15, 42],
-  });
-
-  // Location is opt-in: visitors tap "Find my nearest detachment". If they
-  // already granted this site location access before, look it up right away
-  // (no prompt is shown in that case).
-  canLocate.value = typeof cordova !== "undefined" || !!navigator.geolocation;
-  if (navigator.geolocation && navigator.permissions?.query) {
-    navigator.permissions
-      .query({ name: "geolocation" as PermissionName })
-      .then((status) => {
-        if (status.state === "granted") locateUser();
-      })
-      .catch(() => {});
-  }
-
-  // prevent scrolling away from Alberta
-  let bounds = map.getBounds();
-  let paddedBounds = bounds;
-  paddedBounds._southWest.lat = 48;
-  paddedBounds._northEast.lat = 62;
-  map.setMaxBounds(paddedBounds);
-
-  marker = L.marker([1, -1], { icon: icons.building }).addTo(map);
-  //this.popup = L.popup({className: 'location-popup'});
-  // this.marker.bindPopup(this.popup);
-  // this.marker.on('click', function(e, i){
-  //   this.openPopup('');
-  // });
-});
-</script>
 
 <style lang="scss">
 /* fixes firefox warning */
@@ -1127,5 +1143,4 @@ body {
 //  a {
 //  color: #877200;
 //  }
-
 </style>
