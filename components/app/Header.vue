@@ -12,11 +12,11 @@ const open = ref(false)
         <img class="h-14" src="/logo.png" alt="Logo">
       </NuxtLink>
       <div class="flex items-center gap-4">
-        <NuxtLink role="button" v-for="item of socials" :title="item.title" :key="item.title" :to="item._path" target="_blank" external>
+        <NuxtLink v-for="item of socials" :key="item.title" role="button" :title="item.title" :to="item._path" target="_blank" external>
           <Icon class="w-6 h-6 text-white" :name="item.icon" />
         </NuxtLink>
         <AppColorMode />
-        <button class="text-white" @click="open = !open" title="Menu">
+        <button class="text-white" title="Menu" @click="open = !open">
           <Icon class="w-6 h-6" :name="open ? 'i-ph-x' : 'i-ph-list'" />
         </button>
       </div>

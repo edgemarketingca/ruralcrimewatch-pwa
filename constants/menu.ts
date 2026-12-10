@@ -1,4 +1,4 @@
-import type { Menu } from "~/types";
+import type { Menu } from '~/types'
 
 export const menu: Menu[] = [
   {
@@ -54,27 +54,27 @@ export const menu: Menu[] = [
 
 export const mobileMenu: Menu[] = [
   {
-    title: '', //home
+    title: '', // home
     metatitle: 'Home',
     icon: 'ph:house-duotone',
     target: '_self',
     _path: '/',
   },
   {
-    title: '', //'News',
+    title: '', // 'News',
     metatitle: 'News & Updates',
     icon: 'ph:newspaper-duotone',
     target: '_self',
     _path: '/updates',
   },
   {
-    title: '', //'Crime Map',
+    title: '', // 'Crime Map',
     metatitle: 'Crime Map',
     icon: 'ph:map-trifold-duotone',
     target: '_self',
     _path: '/map',
   },
-  
+
   /*
   {
     title: 'Newsletter',

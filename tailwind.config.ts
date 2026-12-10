@@ -9,7 +9,7 @@ export default <Partial<Config>>{
       },
       zIndex: {
         '-1': '-1',
-        99: '99',
+        '99': '99',
       },
     },
   },

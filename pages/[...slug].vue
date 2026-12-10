@@ -4,15 +4,13 @@
 // the page and logged 404s for the ones without a markdown file.)
 const route = useRoute()
 const { data: page } = await useAsyncData(`content:${route.path}`, () =>
-  queryCollection('content').path(route.path.replace(/\/+$/, '') || '/').first(),
-)
+  queryCollection('content').path(route.path.replace(/\/+$/, '') || '/').first())
 
 if (!page.value)
   throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
 
 const toc = computed(() => page.value?.body?.toc ?? { links: [] })
 </script>
-
 
 <template>
   <main v-if="page" class="content-page text-black dark:text-white">
@@ -29,7 +27,7 @@ const toc = computed(() => page.value?.body?.toc ?? { links: [] })
     </div>
     <section class="grid grid-cols-12 gap-6">
       <div :key="page.id" :class="toc.links.length ? 'lg:col-span-10 col-span-12' : 'col-span-12'">
-        <img class="w-full h-[30rem] object-cover rounded-lg mb-4 border border-neutral-400/20" :src="page.image" :alt="page.title" />
+        <img class="w-full h-[30rem] object-cover rounded-lg mb-4 border border-neutral-400/20" :src="page.image" :alt="page.title">
         <ContentRenderer :value="page" />
       </div>
       <nav v-if="toc.links.length" class="col-span-2 rounded-lg p-4 bg-white dark:bg-neutral-800 hidden lg:block">
@@ -41,7 +39,7 @@ const toc = computed(() => page.value?.body?.toc ?? { links: [] })
                   {{ item.text }}
                 </NuxtLink>
                 <ul class="opacity-80 list-disc ml-3 my-2">
-                  <li v-for="child of item.children" :key="child.id" >
+                  <li v-for="child of item.children" :key="child.id">
                     <h3 class="">
                       <NuxtLink :to="`#${child.id}`">
                         {{ child.text }}
@@ -109,13 +107,13 @@ const toc = computed(() => page.value?.body?.toc ?? { links: [] })
     li {
       margin-bottom: 0.5rem;
     }
-  } 
+  }
   nav ul {
     list-style: none;
     padding-left: 0;
     nav li {
       margin-bottom: 0.5rem;
     }
-  } 
+  }
 }
 </style>

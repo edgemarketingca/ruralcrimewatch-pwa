@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { version } from '~/package.json'
+const { newslist } = await useNewsList()
 
-const { newslist, pendinglist } = await useNewsList()
-        
-function getThumbnail(item: {} | undefined) {
+function getThumbnail(item: Record<string, any> | undefined) {
   if (item) {
     const thumbnail: any = Object.values(item).find((value: any) => value.handle === 'thumbnail')
     if (thumbnail) {
@@ -11,12 +9,10 @@ function getThumbnail(item: {} | undefined) {
     }
   }
 }
-
 </script>
 
 <template>
-  <main class="content-page list-page text-black dark:text-white"> 
-    
+  <main class="content-page list-page text-black dark:text-white">
     <div class="sticky top-4 z-40 flex justify-between items-center bg-primary p-2 rounded-lg mb-6">
       <NuxtLink title="Home" class="p-2" to="/">
         <Icon class="w-5 h-5 text-black" name="ph:arrow-left" />
@@ -30,46 +26,42 @@ function getThumbnail(item: {} | undefined) {
     </div>
 
     <section class="grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-8 place-items-center items-stretch text-black dark:text-white pb-10">
-       
       <!-- Goal: display full list of news articles, with pagination -->
-      
+
       <div v-for="item in newslist" :key="item.path" class="grid-cols-1 p-4 rounded-lg bg-white dark:bg-neutral-800">
-        
-          <!-- Square: almost all article thumbnails are square, so they show uncropped -->
-          <div class="relative mb-4 aspect-square overflow-hidden rounded-lg border border-gray dark:border-neutral-800">
-            <NuxtLink :to="item.path">
-              <img
+        <!-- Square: almost all article thumbnails are square, so they show uncropped -->
+        <div class="relative mb-4 aspect-square overflow-hidden rounded-lg border border-gray dark:border-neutral-800">
+          <NuxtLink :to="item.path">
+            <img
               v-if="getThumbnail(item.custom_attributes?.data)"
               class="absolute inset-0 rounded-lg opacity-100 object-cover w-full h-full"
               :alt="item.name"
               :src="getThumbnail(item.custom_attributes.data)?.url"
               loading="lazy"
               decoding="async"
-              >
+            >
+          </NuxtLink>
+        </div>
+        <div class="p-2">
+          <h3 class="text-2xl titleheading mb-2 block font-sans leading-[1] tracking-normal antialiased font-bold">
+            <NuxtLink :to="item.path">
+              {{ item.name }}
             </NuxtLink>
-          </div>
-          <div class="p-2">
-            <h3 class="text-2xl titleheading mb-2 block font-sans leading-[1] tracking-normal antialiased font-bold">
-                <NuxtLink :to="item.path">
-                  {{ item.name }}
-                </NuxtLink>
-            </h3>
-            <p class="pb-4">
-              {{ item.description }}
-            </p>
-            <p class="flex items-center gap-1">
-              <Icon class="w-5 h-5" name="ph:calendar-blank-duotone" />
-              {{ formatNewsDate(item.date_added) }}
-               | 
-              <NuxtLink :to="item.path" title="Read More">Read More</NuxtLink> <Icon class="w-5 h-5" name="mdi:chevron-double-right" />
-              
-            </p>
-          </div>
-          
-      </div>  
-            
+          </h3>
+          <p class="pb-4">
+            {{ item.description }}
+          </p>
+          <p class="flex items-center gap-1">
+            <Icon class="w-5 h-5" name="ph:calendar-blank-duotone" />
+            {{ formatNewsDate(item.date_added) }}
+            |
+            <NuxtLink :to="item.path" title="Read More">
+              Read More
+            </NuxtLink> <Icon class="w-5 h-5" name="mdi:chevron-double-right" />
+          </p>
+        </div>
+      </div>
     </section>
-    
   </main>
 </template>
 
@@ -94,6 +86,6 @@ function getThumbnail(item: {} | undefined) {
     li {
       margin-bottom: 0.5rem;
     }
-  }  
+  }
 }
 </style>

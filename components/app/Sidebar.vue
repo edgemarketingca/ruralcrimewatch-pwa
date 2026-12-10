@@ -44,26 +44,24 @@ const { appMenus, externalMenus } = await useMenu()
       <div>
         <div class="border-t border-gray-400/30 my-4" />
         <div class="flex justify-center gap-4" style="flex-direction: row; flex-wrap: wrap;">
-          
-          <NuxtLink role="button" v-for="item of socials" :title="item.title" :key="item.title" :to="item._path" target="_blank" external>
+          <NuxtLink v-for="item of socials" :key="item.title" role="button" :title="item.title" :to="item._path" target="_blank" external>
             <Icon class="w-6 h-6 !text-gray-900 dark:!text-white padding:2px" :name="item.icon" />
           </NuxtLink>
-          
+
           <AppColorMode class="padding:2px !text-gray-900 dark:!text-white rounded-lg hover:bg-yellow-400 hover:text-black dark:hover:!text-black transition" :class="{ 'justify-center': collapsed }">
             <!-- <span v-if="!collapsed" class="capitalize ms-3">
                 {{ $colorMode.preference }}
               </span> -->
           </AppColorMode>
-          
+
           <!-- <button
             class="text-white"
             @click="open = !open"
           >
             <Icon class="w-6 h-6" :name="open ? 'i-ph-x' : 'i-ph-list'" />
           </button> -->
-          
         </div>
-        
+
         <!--
         <AppNav class="grid items-center justify-center gap-2 place-items-center" :class="collapsed ? 'grid-cols-1' : 'grid-cols-5'" :items="socials" :collapsed="true">
           <li>
