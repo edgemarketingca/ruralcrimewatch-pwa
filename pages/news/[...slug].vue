@@ -1,4 +1,9 @@
 <script lang="ts" setup>
+// Same fonts as ruralcrimewatch.ab.ca: Inter for text, Barlow Condensed for
+// headings. Self-hosted, so no requests to outside font services.
+import '@fontsource-variable/inter'
+import '@fontsource/barlow-condensed/600.css'
+
 const route = useRoute()
 const path = route.path.replace(/\/+$/, '')
 
@@ -64,20 +69,41 @@ useSeoMeta({
 <style lang="scss">
 .content-page a { text-decoration: underline; font-weight: bold; }
 
-// Article styles live here, and are specific enough to win over the
-// .content-page rules other pages define, so articles look the same however
-// the visitor arrived.
+// Article styles match the CMS theme on ruralcrimewatch.ab.ca (theme_aprcwa23:
+// main.css and the checkpoint-box layout template). The article body is the
+// same HTML the website renders, with the same layout classes, so these rules
+// target those classes. Colours follow the app's light/dark theme instead of
+// the website's white page.
+//
+// The website switches to columns at a 1000px *window*; here the sidebar
+// takes part of the window, so layouts switch on the article's own width
+// (container queries) at about the width the website's content has then.
+// They are specific enough to win over the .content-page rules other pages
+// define, so articles look the same however the visitor arrived.
+$heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, sans-serif;
+$text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
 .content-page.news-article {
+  font-family: $text-font;
+
   .news-article__back {
     text-decoration: none;
+  }
+
+  // The website's content area is at most 1140px wide (.wrap).
+  .news-article__header,
+  .news-article__body {
+    max-width: 1140px;
   }
 
   .news-article__header {
     margin-bottom: 1.5rem;
 
     h1 {
-      font-size: clamp(2rem, 1.4rem + 2.4vw, 2.5rem);
-      line-height: 1.15;
+      font-family: $heading-font;
+      font-weight: 600;
+      font-size: clamp(2.25rem, 1.5rem + 3vw, 4.125rem);
+      line-height: 1;
       margin-bottom: 0.75rem;
       text-wrap: balance;
     }
@@ -93,27 +119,54 @@ useSeoMeta({
   }
 
   .news-article__body {
-    // Keep running text to a comfortable line length; cards and images keep
-    // the full width.
-    p,
-    ul,
-    ol,
-    h2,
-    h3,
-    h4 {
-      max-width: 70ch;
+    container-type: inline-size;
+    font-size: 16px;
+
+    // The CMS wraps content in page-layout containers; the app supplies its
+    // own page padding and width.
+    .cntpad,
+    .wrap {
+      width: auto;
+      padding: 0;
     }
 
+    .clearit {
+      clear: both;
+    }
+
+    h1,
     h2,
     h3,
+    h4,
+    h5 {
+      font-family: $heading-font;
+      font-weight: 600;
+      line-height: 1;
+      margin: 5px 0;
+    }
+
+    h2 {
+      font-size: 2rem;
+    }
+
+    h3 {
+      font-size: 2rem;
+    }
+
     h4 {
-      line-height: 1.2;
+      font-size: 1.5rem;
+    }
+
+    p {
+      margin: 0;
+      padding: 10px 0;
+      line-height: 1.5em;
     }
 
     ul,
     ol {
       padding-left: 1.25rem;
-      margin: 0.5rem 0 1rem;
+      margin: 0;
     }
 
     ul {
@@ -125,12 +178,249 @@ useSeoMeta({
     }
 
     li {
-      margin-bottom: 0.5rem;
-      line-height: 1.5;
+      padding: 5px 0;
+      line-height: 24px;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      vertical-align: middle;
+      border-radius: 3px;
+    }
+
+    blockquote {
+      padding: 10px 20px;
+      margin: 0 0 20px;
+      font-size: 17.5px;
+      border-left: 5px solid rgb(229 231 235);
+    }
+
+    // Centred dotted divider between sections.
+    hr {
+      position: relative;
+      clear: both;
+      border: 0;
+      overflow: visible;
+      max-width: 60%;
+      border-bottom: 1px dotted #bbb;
+      margin: 0 auto 55px auto;
+      padding: 55px 0 0 0;
+    }
+
+    // Framed images (e.g. the article photo beside the introduction).
+    .image-full,
+    .image-left,
+    .image-right {
+      display: block;
+      padding: 0;
+      background: #fff;
+      border: 1px solid #efefef;
+      margin: 0 auto 45px auto;
+      clear: both;
+    }
+
+    // Area layouts: stacked on narrow screens, columns on wide ones.
+    .one-third,
+    .two-third,
+    .thirds,
+    .full-width,
+    .half-half,
+    .quarters,
+    .one-quarter,
+    .three-quarter {
+      display: block;
+      width: 100%;
+      margin: 5px auto;
+      padding: 10px 0;
+      vertical-align: top;
+      min-height: 1px;
+      position: relative;
+    }
+
+    .ccm-layout-column {
+      float: none !important;
+      width: 100% !important;
+    }
+
+    .ccm-layout-column-inner {
+      margin: 55px 0 !important;
+    }
+
+    // Checkpoint boxes: cards with a check mark, used for tips lists.
+    .chkbx {
+      margin: 35px auto;
+
+      .ccm-layout-column {
+        background: #fff;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+        border: 0;
+        padding: 55px 35px 35px 35px;
+        color: #272727;
+        border-radius: 0;
+        margin: 10px auto;
+        position: relative;
+        box-sizing: border-box;
+
+        &::before {
+          content: '\f00c';
+          font-family: 'Font Awesome 6 Free';
+          font-weight: 900;
+          padding: 12px;
+          font-size: 1.5rem;
+          margin: 0;
+          display: inline-flex;
+          text-align: center;
+          color: #000;
+        }
+      }
+
+      .ccm-layout-column-inner {
+        margin: 15px 0 0 !important;
+      }
     }
 
     a.tel-link {
       white-space: nowrap;
+    }
+
+    // Website at >= 1000px window: content area is about 850px wide.
+    @container (min-width: 850px) {
+      .image-left {
+        float: left;
+        margin: 0 25px 25px 0;
+      }
+
+      .image-right {
+        float: right;
+        margin: 0 0 25px 25px;
+      }
+
+      .one-third,
+      .two-third,
+      .thirds,
+      .full-width,
+      .half-half,
+      .one-quarter,
+      .three-quarter {
+        min-height: 10px;
+        display: inline-block;
+      }
+
+      .one-third,
+      .thirds {
+        width: 33.3333%;
+      }
+
+      .two-third {
+        width: 66.6666%;
+      }
+
+      .half-half {
+        width: 50%;
+      }
+
+      .full-width {
+        width: 100%;
+        display: block;
+        clear: both;
+      }
+
+      .onethird-layout .two-third,
+      .twothird-layout .two-third {
+        width: 62.6666%;
+      }
+
+      .onethird-layout .two-third {
+        margin-left: 4%;
+      }
+
+      .twothird-layout .two-third {
+        margin-right: 4%;
+      }
+
+      .thirds-layout {
+        display: flex;
+        text-align: inherit;
+        align-content: flex-start;
+        flex-wrap: wrap;
+
+        .thirds {
+          width: auto;
+          text-align: inherit;
+          margin: 15px 3%;
+          flex: 3;
+          display: inline;
+        }
+
+        .thirds:nth-child(2) {
+          margin-left: 3%;
+          margin-right: 3%;
+        }
+      }
+
+      .halfhalf-layout .half-half {
+        width: 48%;
+      }
+
+      .halfhalf-layout .half-half:first-child {
+        margin-right: 4%;
+      }
+
+      .ccm-layout-column-inner {
+        margin-top: 25px !important;
+        margin-bottom: 25px !important;
+      }
+
+      .chkbx .thirds.ccm-layout-column {
+        margin: 15px 1%;
+        flex: 1;
+        flex-basis: 25% !important;
+      }
+
+      .chkbx .thirds-layout .thirds:nth-child(2) {
+        margin-left: 1%;
+        margin-right: 1%;
+      }
+    }
+
+    // Website at >= 1140px window: larger section headings.
+    @container (min-width: 970px) {
+      h2 {
+        font-size: 4.125rem;
+      }
+
+      h3 {
+        font-size: 2.125rem;
+      }
+    }
+  }
+}
+
+// Dark theme: same layout, dark surfaces.
+.dark .content-page.news-article .news-article__body {
+  blockquote {
+    border-left-color: rgb(64 64 64);
+  }
+
+  hr {
+    border-bottom-color: rgb(115 115 115);
+  }
+
+  .image-full,
+  .image-left,
+  .image-right {
+    background: rgb(38 38 38);
+    border-color: rgb(64 64 64);
+  }
+
+  .chkbx .ccm-layout-column {
+    background: rgb(38 38 38);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
+
+    &::before {
+      color: #facc15;
     }
   }
 }

@@ -11,12 +11,21 @@ const open = ref(false)
       <NuxtLink title="Alberta Provincial Rural Crime Watch Association" class="flex justify-center" to="/">
         <img class="h-14" src="/logo.png" alt="Logo">
       </NuxtLink>
-      <div class="flex items-center gap-4">
-        <NuxtLink v-for="item of socials" :key="item.title" role="button" :title="item.title" :to="item._path" target="_blank" external>
-          <Icon class="w-6 h-6 text-white" :name="item.icon" />
+      <div class="flex items-center gap-1">
+        <NuxtLink
+          v-for="item of socials"
+          :key="item.title"
+          :title="item.title"
+          :aria-label="item.title"
+          :to="item._path"
+          target="_blank"
+          external
+          class="header-icon-btn"
+        >
+          <Icon class="w-6 h-6" :name="item.icon" />
         </NuxtLink>
-        <AppColorMode />
-        <button class="text-white" title="Menu" @click="open = !open">
+        <AppColorMode class="header-icon-btn" />
+        <button class="header-icon-btn" title="Menu" @click="open = !open">
           <Icon class="w-6 h-6" :name="open ? 'i-ph-x' : 'i-ph-list'" />
         </button>
       </div>
@@ -32,3 +41,12 @@ const open = ref(false)
     </div>
   </nav>
 </template>
+
+<style>
+/* Header sits on a dark translucent bar in both themes, so icons are white. */
+.header-icon-btn {
+  @apply inline-flex h-9 w-9 items-center justify-center rounded-lg text-white transition-colors
+    hover:bg-yellow-400 hover:text-black
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400;
+}
+</style>
