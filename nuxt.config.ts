@@ -58,6 +58,8 @@ export default defineNuxtConfig({
     img: '/icons/192.png'
   },
   
+  vite: { define: { __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "true" } }, // TEMP DEBUG
+
   devtools: {
     enabled: true,
   },
