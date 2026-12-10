@@ -59,7 +59,7 @@ function getThumbnail(item: {} | undefined) {
             </p>
             <p class="flex items-center gap-1">
               <Icon class="w-5 h-5" name="ph:calendar-blank-duotone" />
-              {{ useDateFormat(new Date(item.date_added), 'MMMM D, YYYY').value }}
+              {{ formatNewsDate(item.date_added) }}
                | 
               <NuxtLink :to="item.path" title="Read More">Read More</NuxtLink> <Icon class="w-5 h-5" name="mdi:chevron-double-right" />
               
