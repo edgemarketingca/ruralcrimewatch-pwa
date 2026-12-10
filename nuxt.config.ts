@@ -8,7 +8,8 @@ export default defineNuxtConfig({
       ], 
       
       link: [ 
-        { rel: 'favicon', href: '/favicon.ico' },
+        { rel: 'icon', href: '/favicon.ico' },
+        { rel: 'apple-touch-icon', href: '/icons/192.png' },
         { rel: 'manifest', href: '/manifest.json' },
         { rel: 'stylesheet', href: '/appstyles.css' },
       ],
