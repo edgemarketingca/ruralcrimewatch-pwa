@@ -90,6 +90,12 @@ $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
     text-decoration: none;
   }
 
+  // The website's content area is at most 1140px wide (.wrap).
+  .news-article__header,
+  .news-article__body {
+    max-width: 1140px;
+  }
+
   .news-article__header {
     margin-bottom: 1.5rem;
 
