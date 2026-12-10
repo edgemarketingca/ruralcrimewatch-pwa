@@ -83,6 +83,7 @@ useSeoMeta({
 $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, sans-serif;
 $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
 $card-gap: 24px;
+$column-gap: 2rem;
 
 .content-page.news-article {
   font-family: $text-font;
@@ -221,52 +222,65 @@ $card-gap: 24px;
       clear: both;
     }
 
-    // Area layouts: stacked on narrow screens, columns on wide ones.
-    .one-third,
-    .two-third,
-    .thirds,
-    .full-width,
-    .half-half,
-    .quarters,
-    .one-quarter,
-    .three-quarter {
-      display: block;
-      width: 100%;
-      margin: 5px auto;
-      padding: 10px 0;
-      vertical-align: top;
-      min-height: 1px;
-      position: relative;
+    // ---- Column layouts ----------------------------------------------------
+    // The CMS uses these layouts: .halfhalf-layout (2 x .half-half),
+    // .thirds-layout (3 x .thirds), .quarters-layout (4 x .quarters),
+    // .onethird-layout / .twothird-layout (.one-third + .two-third),
+    // .fullwidth-layout (.full-width), and older .ccm-layout-column-wrapper
+    // layouts (any number of .ccm-layout-column).
+    //
+    // All of them sit on a grid: one column on narrow screens and the CMS's
+    // column count when there is room. Columns are separated by a gap rather
+    // than side margins, so every row's outer edges line up with the text and
+    // cards above and below it.
+    .ccm-layout,
+    .ccm-layout-column-wrapper {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: $column-gap;
+      margin: 1.5rem 0;
     }
 
     .ccm-layout-column {
       float: none !important;
-      width: 100% !important;
+      width: auto !important;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      position: relative;
     }
 
     .ccm-layout-column-inner {
-      margin: 55px 0 !important;
+      margin: 0 !important;
     }
 
-    // Checkpoint boxes: cards with a check mark, used for tips lists. Cards
-    // in a row and stacked rows share one gap, and a row of three spans the
-    // same width as a full-width card, so all outer edges line up.
-    .chkbx {
+    // ---- Card layouts --------------------------------------------------------
+    //  .flextiles: each column is a white card
+    //  .chkbx:     a card with a check-mark badge
+    //  .countit:   a card with a number badge (1, 2, 3...)
+    // Cards use a smaller gap, and consecutive card blocks are spaced by the
+    // same gap, so stacked rows form one even grid.
+    .flextiles,
+    .chkbx,
+    .countit {
       margin: 35px 0;
 
-      // Consecutive card rows: same gap as between cards in a row.
-      &:has(+ .chkbx) {
+      &:has(+ .flextiles),
+      &:has(+ .chkbx),
+      &:has(+ .countit) {
         margin-bottom: 0;
       }
 
-      & + .chkbx {
+      & + .flextiles,
+      & + .chkbx,
+      & + .countit {
         margin-top: $card-gap;
       }
 
-      .ccm-layout {
-        display: flex;
-        flex-direction: column;
+      .ccm-layout,
+      .ccm-layout-column-wrapper {
         gap: $card-gap;
+        margin: 0;
       }
 
       .ccm-layout-column {
@@ -276,38 +290,60 @@ $card-gap: 24px;
         padding: 35px;
         color: #272727;
         border-radius: 0;
-        margin: 0;
-        position: relative;
         box-sizing: border-box;
-
-        // Black check in a yellow box (brand yellow, readable in both themes;
-        // a yellow check alone would be too faint on a white card).
-        &::before {
-          content: '\f00c';
-          font-family: 'Font Awesome 6 Free';
-          font-weight: 900;
-          font-size: 1.25rem;
-          line-height: 1;
-          width: 2.75rem;
-          height: 2.75rem;
-          margin: 0;
-          padding: 0;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: 0.5rem;
-          background: #facc15;
-          color: #000;
-        }
       }
+    }
 
-      .ccm-layout-column-inner {
-        margin: 15px 0 0 !important;
+    // Badge: black symbol in a brand-yellow box, readable in both themes
+    // (a yellow symbol alone would be too faint on a white card).
+    .chkbx .ccm-layout-column::before,
+    .countit .ccm-layout-column::before {
+      line-height: 1;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin: 0 0 15px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.5rem;
+      background: #facc15;
+      color: #000;
+    }
+
+    .chkbx .ccm-layout-column::before {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      font-size: 1.25rem;
+    }
+
+    .countit {
+      counter-reset: section;
+
+      .ccm-layout-column {
+        counter-increment: section;
+
+        &::before {
+          content: counter(section);
+          font-family: $heading-font;
+          font-weight: 600;
+          font-size: 1.5rem;
+        }
       }
     }
 
     a.tel-link {
       white-space: nowrap;
+    }
+
+    // Medium width: four-column layouts become 2 x 2; older layouts with two
+    // or more columns go two across.
+    @container (min-width: 560px) {
+      .quarters-layout,
+      .ccm-layout-column-wrapper:has(> :nth-child(2)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     // Website at >= 1000px window: content area is about 850px wide.
@@ -322,86 +358,29 @@ $card-gap: 24px;
         margin: 0 0 25px 25px;
       }
 
-      .one-third,
-      .two-third,
-      .thirds,
-      .full-width,
-      .half-half,
-      .one-quarter,
-      .three-quarter {
-        min-height: 10px;
-        display: inline-block;
+      .halfhalf-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .one-third,
-      .thirds {
-        width: 33.3333%;
+      .thirds-layout,
+      .ccm-layout-column-wrapper:has(> :nth-child(3):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
-      .two-third {
-        width: 66.6666%;
+      .onethird-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
       }
 
-      .half-half {
-        width: 50%;
+      .twothird-layout {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       }
+    }
 
-      .full-width {
-        width: 100%;
-        display: block;
-        clear: both;
-      }
-
-      .onethird-layout .two-third,
-      .twothird-layout .two-third {
-        width: 62.6666%;
-      }
-
-      .onethird-layout .two-third {
-        margin-left: 4%;
-      }
-
-      .twothird-layout .two-third {
-        margin-right: 4%;
-      }
-
-      // Equal columns separated by a gap (not side margins), so the row's
-      // outer edges line up with full-width content above and below.
-      .thirds-layout {
-        display: flex;
-        flex-direction: row;
-        text-align: inherit;
-        align-content: flex-start;
-        gap: 2rem;
-
-        .thirds {
-          width: auto;
-          text-align: inherit;
-          margin: 0;
-          flex: 1 1 0;
-          display: block;
-        }
-      }
-
-      .halfhalf-layout .half-half {
-        width: 48%;
-      }
-
-      .halfhalf-layout .half-half:first-child {
-        margin-right: 4%;
-      }
-
-      .ccm-layout-column-inner {
-        margin-top: 25px !important;
-        margin-bottom: 25px !important;
-      }
-
-      .chkbx .thirds-layout {
-        gap: $card-gap;
-      }
-
-      .chkbx .thirds.ccm-layout-column {
-        width: auto !important;
+    // Wide: four-column layouts go four across.
+    @container (min-width: 970px) {
+      .quarters-layout,
+      .ccm-layout-column-wrapper:has(> :nth-child(4):last-child) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
 
@@ -435,7 +414,9 @@ $card-gap: 24px;
     border-color: rgb(64 64 64);
   }
 
-  .chkbx .ccm-layout-column {
+  .flextiles .ccm-layout-column,
+  .chkbx .ccm-layout-column,
+  .countit .ccm-layout-column {
     background: rgb(38 38 38);
     color: #fff;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
