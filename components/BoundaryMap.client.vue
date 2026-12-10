@@ -4,7 +4,30 @@
       <div class="spinner"></div>
       <p>{{ loadingState.message }}</p>
     </div>
-    <div ref="mapContainer" id="map" class="loading"></div>
+    <div class="relative">
+      <div ref="mapContainer" id="map" class="loading"></div>
+      <div
+        v-if="canLocate"
+        class="absolute left-3 bottom-3 z-[1000] flex flex-col items-start gap-2 max-w-[calc(100%-1.5rem)]"
+      >
+        <p
+          v-if="locationError"
+          role="status"
+          class="flex items-start gap-2 rounded-lg bg-white/95 px-3 py-2 text-sm text-black shadow"
+        >
+          <span>{{ locationError }}</span>
+          <button type="button" class="font-bold leading-none" aria-label="Dismiss" @click="locationError = ''">&times;</button>
+        </p>
+        <button
+          type="button"
+          class="flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-bold text-black shadow hover:brightness-95"
+          @click="locateUser"
+        >
+          <i class="fa-solid fa-location-crosshairs" aria-hidden="true"></i>
+          Find my nearest detachment
+        </button>
+      </div>
+    </div>
     <div
       class="vm-info column"
       :class="{ 'vm-visible': selected !== null, 'vm-full': detail === 'full' }"
@@ -381,6 +404,53 @@ const showLoading = (message: string = "Loading...") => {
   loadingState.message = message;
 };
 
+// --- Visitor location (opt-in) ---------------------------------------------
+const canLocate = ref(false);
+const locationError = ref("");
+
+const showNearestDetachment = async (lat: number, long: number) => {
+  try {
+    showLoading("Finding nearest detachment");
+    const nearest = await Detachments.findNearest({ lat, long });
+    if (nearest != null) {
+      selected.value = nearest;
+      zoomToFeature(false, getLayer(selected.value.Detachment));
+      if (typeof (userLocationMarker as any).remove === "function")
+        (userLocationMarker as any).remove();
+      userLocationMarker = L.marker([lat, long], { icon: icons.default }).addTo(map);
+    }
+  } finally {
+    hideLoading();
+  }
+};
+
+const onLocationError = (error: any) => {
+  hideLoading();
+  // 1 = PERMISSION_DENIED in the Geolocation API
+  locationError.value =
+    error?.code === 1
+      ? "Location access is turned off for this site. You can allow it in your browser settings, or tap your area on the map."
+      : "We couldn't find your location. Tap your area on the map instead.";
+  console.warn("Location error:", error);
+};
+
+const locateUser = () => {
+  locationError.value = "";
+  showLoading("Retrieving your location");
+  if (typeof cordova !== "undefined") {
+    geolocation
+      .getLocation()
+      .then((result: any) => showNearestDetachment(result.latitude, result.longitude))
+      .catch(onLocationError);
+  } else {
+    navigator.geolocation.getCurrentPosition(
+      (position) => showNearestDetachment(position.coords.latitude, position.coords.longitude),
+      onLocationError,
+      { enableHighAccuracy: false, timeout: 30000 }
+    );
+  }
+};
+
 onMounted(async () => {
   await nextTick();
   info.onAdd = add;
@@ -439,75 +509,17 @@ onMounted(async () => {
     iconAnchor: [15, 42],
   });
 
-  // Retrieve users location
-  if (navigator.geolocation) {
-    showLoading("Retrieving your location");
-    setTimeout(() => {
-      if (typeof cordova !== "undefined") {
-        geolocation
-          .getLocation()
-          .then(async (result) => {
-            hideLoading();
-            showLoading("Finding nearest detachment");
-            const nearest = await Detachments.findNearest({
-              lat: result.latitude,
-              long: result.longitude,
-            });
-            if (nearest != null) {
-              selected.value = nearest;
-              let currentLocation = getLayer(selected.value.Detachment);
-              zoomToFeature(false, currentLocation);
-              userLocationMarker = L.marker(
-                [result.latitude, result.longitude],
-                {
-                  icon: icons.default,
-                }
-              ).addTo(map);
-            } else {
-              selected.value = null;
-            }
-            hideLoading();
-          })
-          .catch((error) => {
-            console.error("The Promise is rejected!", error);
-          });
-      } else {
-        navigator.geolocation.getCurrentPosition(
-          async (position) => {
-            hideLoading();
-            showLoading("Finding nearest detachment");
-            const nearest = await Detachments.findNearest({
-              lat: position.coords.latitude,
-              long: position.coords.longitude,
-            });
-            if (nearest != null) {
-              selected.value = nearest;
-              let currentLocation = getLayer(selected.value.Detachment);
-              zoomToFeature(false, currentLocation);
-              userLocationMarker = L.marker(
-                [position.coords.latitude, position.coords.longitude],
-                { icon: icons.default }
-              ).addTo(map);
-            } else {
-              selected.value = null;
-            }
-            hideLoading();
-            // this.$q.loading.hide();
-          },
-          (error) => {
-            hideLoading();
-            alert(
-              `We were unable to retrieve your location. If you didn't allow the app access to your location previously, please remove the restriction in your devices web browser settings.`
-            );
-            console.log("Location error: ", error);
-          },
-          {
-            enableHighAccuracy: false,
-            timeout: 30000,
-          }
-        );
-      }
-    }, 5000);
+  // Location is opt-in: visitors tap "Find my nearest detachment". If they
+  // already granted this site location access before, look it up right away
+  // (no prompt is shown in that case).
+  canLocate.value = typeof cordova !== "undefined" || !!navigator.geolocation;
+  if (navigator.geolocation && navigator.permissions?.query) {
+    navigator.permissions
+      .query({ name: "geolocation" as PermissionName })
+      .then((status) => {
+        if (status.state === "granted") locateUser();
+      })
+      .catch(() => {});
   }
 
   // prevent scrolling away from Alberta
