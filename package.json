@@ -47,6 +47,7 @@
       "brace-expansion@^1": "^1.1.16",
       "brace-expansion@^2": "^2.1.2",
       "browserslist": "^4.28.7",
+      "css-what": "^8.1.0",
       "defu": "^6.1.5",
       "flatted": "^3.4.2",
       "glob@^10": "^10.5.0",
