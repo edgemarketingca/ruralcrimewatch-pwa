@@ -2,7 +2,9 @@
 import { Carousel, Navigation, Pagination, Slide } from 'vue3-carousel'
 import 'vue3-carousel/dist/carousel.css'
 
-const { data: crime } = await useAsyncData('crime', () => queryContent('/crime/').where({ _dir: 'crime' }).find())
+const { data: crime } = await useAsyncData('crime', async () =>
+  (await queryCollection('content').where('path', 'LIKE', '/crime/%').order('stem', 'ASC').all())
+    .map(page => ({ ...page, _path: page.path })))
 
 const { news, pending } = await useNews()
 

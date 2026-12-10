@@ -1,6 +1,6 @@
 const collapsed = ref(false)
 
-export function useLayout() {
+export function useSidebar() {
   return {
     collapsed,
   }
