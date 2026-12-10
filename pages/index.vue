@@ -74,9 +74,11 @@ function getThumbnail(item: {} | undefined) {
             {{ formatNewsDate(item.date_added) }}
           </p>
           <p class="absolute right-4 bottom-4 text-xs flex items-center gap-1 justify-right">
-            <NuxtLink :to="item.path">
+            <!-- Not a link: the whole slide already links to the article, and
+                 a link inside a link is invalid HTML that broke hydration. -->
+            <span class="flex items-center gap-1">
               Read More <Icon class="w-5 h-5" name="mdi:chevron-double-right" />
-            </NuxtLink>
+            </span>
           </p>
           <!--
           <NuxtLink
