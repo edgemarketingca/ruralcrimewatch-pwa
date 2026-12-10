@@ -3,5 +3,6 @@
 </script>
 
 <template>
-  <AppMap class="" style="height: 75vh;" />
+  <!-- Sizing lives in components/app/Map.vue: fills the window, min 480px. -->
+  <AppMap />
 </template>
