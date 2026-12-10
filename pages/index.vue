@@ -59,8 +59,8 @@ function getThumbnail(item: {} | undefined) {
         <!-- Same column on every slide: centred, at most 42rem wide, with fixed
              side padding (24px from the card edge on phones, 40px on larger
              screens) and room at the bottom for the date / Read More row. -->
-        <div class="w-full max-w-2xl px-8 sm:px-12 pt-8 pb-16 flex flex-col gap-4">
-          <h2 class="mb-2 line-clamp-3 font-sans leading-[1.5] tracking-normal text-white antialiased font-bold drop-shadow-lg text-2xl">
+        <div class="w-full max-w-2xl px-8 sm:px-12 pt-6 pb-16 flex flex-col gap-4">
+          <h2 class="line-clamp-3 font-sans leading-[1.5] tracking-normal text-white antialiased font-bold drop-shadow-lg text-2xl">
               {{ item.name }}
           </h2>
           <p class="line-clamp-2 text-xs text-gray-200 drop-shadow-lg">
