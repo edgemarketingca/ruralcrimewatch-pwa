@@ -43,6 +43,10 @@ export default defineNuxtConfig({
     cmsClientSecret: '',
     cmsUsername: '',
     cmsPassword: '',
+    // Sent to the browser. Set with NUXT_PUBLIC_MAPBOX_TOKEN.
+    public: {
+      mapboxToken: '',
+    },
   },
 
   icon: {

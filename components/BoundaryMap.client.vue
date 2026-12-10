@@ -128,8 +128,12 @@ import markerIconUrl from "leaflet/dist/images/marker-icon.png";
 declare const cordova: any;
 declare const L: any;
 
-const mapboxAccessToken =
-  "pk.eyJ1Ijoia3lsZWFuZGVyc29uIiwiYSI6ImNrb3lqZXh0ejBtaWsyb3FvN2xqeWljem0ifQ.mOWtsRuMeHlRC-sC6kiuHQ";
+// Public Mapbox token (pk.*), set with NUXT_PUBLIC_MAPBOX_TOKEN. Public tokens
+// are meant to be visible in the browser; restrict it to the site's URL in
+// the Mapbox account settings.
+const mapboxAccessToken = useRuntimeConfig().public.mapboxToken as string;
+if (!mapboxAccessToken)
+  console.warn("Boundary map: NUXT_PUBLIC_MAPBOX_TOKEN is not set, so map tiles won't load.");
 let map = null as any;
 const detachmentCoords = DetachmentCoords.detachments as any;
 const detachmentData = Detachments.data || [];
@@ -148,6 +152,9 @@ const icons = {
 } as any;
 let _div = null as any;
 const mapContainer = ref(null);
+// Leaflet only measures its container on creation; re-measure when the box
+// changes size (e.g. sidebar collapse, window resize) so no grey gaps show.
+useResizeObserver(mapContainer, () => map?.invalidateSize());
 const districtColors = {
   wad: "#b2d9e8",
   cad: "#ffcc67",
@@ -909,13 +916,19 @@ body {
   left: -3em;
 }
 
+// Same sizing as the RCMP Crime Map (components/app/Map.vue): full content
+// width, fills the visible window below the page padding (and the fixed
+// header and bottom bar on phones), never shorter than 480px.
 #map {
-  height: 680px;
-  height: 94vh;
+  width: 100%;
+  min-height: 480px;
+  height: calc(100vh - 11rem); // fallback for browsers without dvh
+  height: calc(100dvh - 11rem);
+  border-radius: 0.5rem;
 
-  @media (min-width: 670px) {
-    height: 88vh;
-    margin: 0 8%;
+  @media (min-width: 640px) {
+    height: calc(100vh - 4rem);
+    height: calc(100dvh - 4rem);
   }
 
   .other-district {
