@@ -1,22 +1,12 @@
 <script setup lang="ts">
 import { Carousel, Navigation, Pagination, Slide } from 'vue3-carousel'
-import 'vue3-carousel/dist/carousel.css'
+import 'vue3-carousel/carousel.css'
 
 const { data: crime } = await useAsyncData('crime', async () =>
   (await queryCollection('content').where('path', 'LIKE', '/crime/%').order('stem', 'ASC').all())
     .map(page => ({ ...page, _path: page.path })))
 
 const { news, pending } = await useNews()
-
-// vue3-carousel 0.3 only re-measures its slides on window resize, so
-// collapsing the sidebar (which narrows the content area without resizing
-// the window) left the slides misaligned. Re-measure whenever the
-// carousel's own box changes size.
-const carousel = ref<InstanceType<typeof Carousel> | null>(null)
-const carouselBox = ref<HTMLElement | null>(null)
-useResizeObserver(carouselBox, () => {
-  requestAnimationFrame(() => carousel.value?.updateSlideWidth())
-})
 
 function getThumbnail(item: {} | undefined) {
   if (item) {
@@ -44,8 +34,8 @@ function getThumbnail(item: {} | undefined) {
       Phone: one column.
     -->
     <main class="home-grid grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 items-stretch text-white pb-10">
-    <div ref="carouselBox" class="home-carousel w-full md:col-span-2 lg:row-span-2 h-96 md:h-auto md:aspect-[16/10] lg:aspect-square">
-    <Carousel ref="carousel" :autoplay="8000" :wrapAround="true" :pauseAutoplayOnHover="true" class="w-full h-full">
+    <div class="home-carousel w-full md:col-span-2 lg:row-span-2 h-96 md:h-auto md:aspect-[16/10] lg:aspect-square">
+    <Carousel :autoplay="8000" :wrap-around="true" :pause-autoplay-on-hover="true" height="100%" class="w-full">
       <Slide v-for="item in news" :key="item.path" class="group w-full h-full rounded-lg relative">
         <NuxtLink :to="item.path">
           <div class="bg-neutral-800 absolute inset-0 -z-20 mx-2 rounded-lg" />
@@ -92,13 +82,9 @@ function getThumbnail(item: {} | undefined) {
         </div>
       </NuxtLink>
       </Slide>
-      <!-- vue3-carousel 0.3 renders these differently on the server and
-           client, which caused a hydration mismatch; render them client-side. -->
       <template #addons>
-        <ClientOnly>
-          <Navigation />
-          <Pagination />
-        </ClientOnly>
+        <Navigation />
+        <Pagination />
       </template>
     </Carousel>
     </div>
@@ -148,7 +134,8 @@ function getThumbnail(item: {} | undefined) {
 }
 
 /* Let the carousel fill its grid cell: slides take the height left after
-   the pagination dots. */
+   the pagination dots, which sit below the slides (0.19 overlays them on
+   the slide by default, over the date and Read More row). */
 .home-carousel .carousel {
   display: flex;
   flex-direction: column;
@@ -157,8 +144,27 @@ function getThumbnail(item: {} | undefined) {
   flex: 1 1 auto;
   min-height: 0;
 }
-.home-carousel .carousel__track {
-  height: 100%;
+.home-carousel .carousel__pagination {
+  position: static;
+  transform: none;
+  padding: 10px 0;
+}
+
+/* Carousel colours (vue3-carousel 0.19 CSS variables). */
+.home-carousel {
+  --vc-nav-color: #fff;
+  --vc-nav-color-hover: #facc15;
+  --vc-pgn-active-color: #facc15;
+  --vc-pgn-background-color: #ccc;
+}
+.dark .home-carousel {
+  --vc-pgn-background-color: #777;
+}
+.home-carousel .carousel__pagination-button:not(.carousel__pagination-button--active):hover {
+  background-color: #222;
+}
+.dark .home-carousel .carousel__pagination-button:not(.carousel__pagination-button--active):hover {
+  background-color: #e5e7eb;
 }
 
 /* Desktop: rows are 300-400px tall. The carousel is square where that fits
@@ -172,21 +178,5 @@ function getThumbnail(item: {} | undefined) {
     min-height: 100%;
     max-height: 100%;
   }
-}
-.carousel__icon { 
-  fill: #fff; 
-}
-.dark .carousel__pagination-button:after { 
-  background-color: #777;
-}
-.dark .carousel__pagination-button--active:after, 
-.carousel__pagination-button--active:after {
-  background-color: #facc15;
-}
-.dark .carousel__pagination-button:hover:after {
-  background-color: #e5e7eb;
-}
-.carousel__pagination-button:hover:after {
-  background-color: #222;
 }
 </style>
