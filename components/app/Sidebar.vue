@@ -3,7 +3,7 @@ import { socials } from '~/constants'
 
 const route = useRoute()
 
-const { collapsed } = useLayout()
+const { collapsed } = useSidebar()
 
 const resize = computed(() => {
   if (route.name === 'index')

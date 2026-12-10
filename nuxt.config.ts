@@ -18,8 +18,14 @@ export default defineNuxtConfig({
     keepalive: true,
   },
   
-  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/color-mode', '@nuxt/content', '@vueuse/nuxt', 'nuxt-icon', 'nuxt-gtag'],
-  
+  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/color-mode', '@nuxt/content', '@vueuse/nuxt', '@nuxt/icon', 'nuxt-gtag'],
+
+  // Use Node's built-in SQLite (Node 22.5+, Vercel runs 24) instead of the
+  // better-sqlite3 native add-on.
+  content: {
+    experimental: { sqliteConnector: 'native' },
+  },
+
   tailwindcss: {
     configPath: 'tailwind.config.ts',
     exposeConfig: false,
