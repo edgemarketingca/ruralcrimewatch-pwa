@@ -1,5 +1,16 @@
 <script setup lang="ts">
-const { page, toc } = useContent()
+// Loads the markdown page for this URL directly. (Document-driven mode used
+// to do this for every route, which fired a content lookup for every link on
+// the page and logged 404s for the ones without a markdown file.)
+const route = useRoute()
+const { data: page } = await useAsyncData(`content:${route.path}`, () =>
+  queryContent().where({ _path: route.path.replace(/\/+$/, '') || '/' }).findOne().catch(() => null),
+)
+
+if (!page.value)
+  throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
+
+const toc = computed(() => page.value?.body?.toc ?? { links: [] })
 </script>
 
 

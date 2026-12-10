@@ -35,10 +35,6 @@ export default defineNuxtConfig({
     globalName: '__COLOR_MODE__',
   },
 
-  content: {
-    documentDriven: true,
-  },
-
   // Server-only settings. Leave these empty here: set them with the
   // NUXT_CMS_* environment variables (see .env.example). They are never sent
   // to the browser.

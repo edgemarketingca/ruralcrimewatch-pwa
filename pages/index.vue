@@ -6,6 +6,16 @@ const { data: crime } = await useAsyncData('crime', () => queryContent('/crime/'
 
 const { news, pending } = await useNews()
 
+// vue3-carousel 0.3 only re-measures its slides on window resize, so
+// collapsing the sidebar (which narrows the content area without resizing
+// the window) left the slides misaligned. Re-measure whenever the
+// carousel's own box changes size.
+const carousel = ref<InstanceType<typeof Carousel> | null>(null)
+const carouselBox = ref<HTMLElement | null>(null)
+useResizeObserver(carouselBox, () => {
+  requestAnimationFrame(() => carousel.value?.updateSlideWidth())
+})
+
 function getThumbnail(item: {} | undefined) {
   if (item) {
     const thumbnail: any = Object.values(item).find((value: any) => value.handle === 'thumbnail')
@@ -32,8 +42,8 @@ function getThumbnail(item: {} | undefined) {
       Phone: one column.
     -->
     <main class="home-grid grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 items-stretch text-white pb-10">
-    <div class="home-carousel w-full md:col-span-2 lg:row-span-2 h-96 md:h-auto md:aspect-[16/10] lg:aspect-square">
-    <Carousel :autoplay="8000" :wrapAround="true" :pauseAutoplayOnHover="true" class="w-full h-full">
+    <div ref="carouselBox" class="home-carousel w-full md:col-span-2 lg:row-span-2 h-96 md:h-auto md:aspect-[16/10] lg:aspect-square">
+    <Carousel ref="carousel" :autoplay="8000" :wrapAround="true" :pauseAutoplayOnHover="true" class="w-full h-full">
       <Slide v-for="item in news" :key="item.path" class="group w-full h-full rounded-lg relative">
         <NuxtLink :to="item.path">
           <div class="bg-neutral-800 absolute inset-0 -z-20 mx-2 rounded-lg" />
@@ -61,7 +71,7 @@ function getThumbnail(item: {} | undefined) {
           </p>
           <p class="absolute left-4 bottom-4 text-xs flex items-center gap-1 justify-center">
             <Icon class="w-5 h-5" name="ph:calendar-blank-duotone" />
-            {{ useDateFormat(new Date(item.date_added), 'MMMM D, YYYY').value }}
+            {{ formatNewsDate(item.date_added) }}
           </p>
           <p class="absolute right-4 bottom-4 text-xs flex items-center gap-1 justify-right">
             <NuxtLink :to="item.path">
@@ -78,9 +88,13 @@ function getThumbnail(item: {} | undefined) {
         </div>
       </NuxtLink>
       </Slide>
+      <!-- vue3-carousel 0.3 renders these differently on the server and
+           client, which caused a hydration mismatch; render them client-side. -->
       <template #addons>
-        <Navigation />
-        <Pagination />
+        <ClientOnly>
+          <Navigation />
+          <Pagination />
+        </ClientOnly>
       </template>
     </Carousel>
     </div>
