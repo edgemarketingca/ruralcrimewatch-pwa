@@ -134,10 +134,11 @@ $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, 
 
 .jamie-page {
   font-family: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
-
+}
+// Beats the global ".content-page a" underline/bold from the article page
+.content-page.jamie-page {
   a {
     text-decoration: none;
-    font-weight: inherit;
   }
   h1, h2, h3 {
     font-family: $heading-font;
@@ -369,9 +370,9 @@ $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, 
       border-color: #facc15;
       box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
       transform: translateY(-2px);
-      span {
-        text-decoration: underline;
-      }
+    }
+    &:hover span {
+      text-decoration: underline;
     }
     &:focus-visible {
       outline: 2px solid #facc15;
