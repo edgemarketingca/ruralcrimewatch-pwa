@@ -41,6 +41,11 @@ const description = computed(() => attributes.value.meta_description || summary.
 const image = computed(() => attributes.value.thumbnail?.data?.url)
 const requestOrigin = useRequestURL().origin
 
+// Every article is also on the website at the same path. The canonical link
+// tells search engines the website's copy is the original, so the two copies
+// don't compete in search results.
+const websiteUrl = computed(() => `https://www.ruralcrimewatch.ab.ca${summary.value?.path ?? path}`)
+
 useSeoMeta({
   title,
   ogTitle: title,
@@ -49,6 +54,11 @@ useSeoMeta({
   // Full URL of the app's cached copy (see app.vue for why)
   ogImage: () => image.value ? new URL(cmsImageUrl(image.value), requestOrigin).href : undefined,
   ogType: 'article',
+  ogUrl: () => websiteUrl.value,
+})
+
+useHead({
+  link: [{ rel: 'canonical', href: websiteUrl }],
 })
 </script>
 

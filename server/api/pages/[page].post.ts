@@ -29,6 +29,13 @@ export default defineEventHandler(async (event) => {
       image.removeAttribute('srcset')
     })
 
+    // Text pasted from Google Docs marks list items role="presentation",
+    // which hides the list from screen readers. Lists should read as lists.
+    htmlDoc.querySelectorAll('ul, ol, li').forEach((element) => {
+      if (element.getAttribute('role') === 'presentation')
+        element.removeAttribute('role')
+    })
+
     res.data.htmlContent = htmlDoc.querySelector('#cntwrap').toString()
   }
 

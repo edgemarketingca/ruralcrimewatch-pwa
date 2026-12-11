@@ -36,15 +36,29 @@ function onCarouselFocusIn(event: FocusEvent) {
 
 // Only the current slide and its neighbours load their image; a slide keeps
 // its image once loaded. Saves downloading every thumbnail on page load.
+// The page opens with just the first slide's image (the largest thing on the
+// page), so it doesn't share the connection; the neighbours follow once the
+// page has finished loading.
 const currentSlide = ref(0)
-const loadedSlides = ref(new Set<number>())
+const loadedSlides = ref(new Set<number>([0]))
+const neighboursReady = ref(false)
 watchEffect(() => {
   const count = news.value?.length ?? 0
   if (!count)
     return
   const i = currentSlide.value
-  for (const n of [i, (i + 1) % count, (i - 1 + count) % count])
-    loadedSlides.value.add(n)
+  loadedSlides.value.add(i)
+  if (neighboursReady.value) {
+    loadedSlides.value.add((i + 1) % count)
+    loadedSlides.value.add((i - 1 + count) % count)
+  }
+})
+onMounted(() => {
+  const ready = () => setTimeout(() => (neighboursReady.value = true), 300)
+  if (document.readyState === 'complete')
+    ready()
+  else
+    window.addEventListener('load', ready, { once: true })
 })
 </script>
 
@@ -92,8 +106,8 @@ watchEffect(() => {
                 v-if="loadedSlides.has(index) && getThumbnail(item.custom_attributes?.data)"
                 class="rounded-lg opacity-50 object-cover w-full h-full"
                 alt=""
-                :src="image.src(cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url), 828)"
-                :srcset="image.srcset(cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url), [640, 828, 1080])"
+                :src="image.src(cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url), 828, 55)"
+                :srcset="image.srcset(cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url), [384, 640, 828], 55)"
                 sizes="(min-width: 1024px) 50vw, 100vw"
                 :fetchpriority="index === 0 ? 'high' : 'auto'"
                 decoding="async"
