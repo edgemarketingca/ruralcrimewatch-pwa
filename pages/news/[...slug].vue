@@ -15,14 +15,9 @@ const attributes = computed<Record<string, any>>(() => Object.fromEntries(
   (summary.value?.custom_attributes?.data ?? []).map((attribute: any) => [attribute.handle, attribute.value]),
 ))
 
-// Use the calendar date the CMS stored (Alberta time), so the server and the
-// browser show the same day whatever their time zone.
-const publishedDate = computed(() => {
-  const [year, month, day] = String(summary.value?.date_added ?? '').slice(0, 10).split('-').map(Number)
-  return year && month && day ? new Date(year, month - 1, day) : null
-})
-const publishedLabel = useDateFormat(() => publishedDate.value ?? new Date(), 'MMMM D, YYYY')
-const publishedIso = computed(() => String(summary.value?.date_added ?? '').slice(0, 10))
+// The day in Alberta (UTC-6), formatted the same way as the news cards.
+const publishedLabel = computed(() => formatNewsDate(summary.value?.date_added))
+const publishedIso = computed(() => albertaDateIso(summary.value?.date_added))
 
 const bodyHtml = computed(() => linkPhoneNumbers(article.value?.htmlContent))
 
@@ -73,7 +68,7 @@ useHead({
 
     <header class="news-article__header">
       <h1 v-html="article.name" />
-      <p v-if="publishedDate" class="news-article__meta">
+      <p v-if="publishedLabel" class="news-article__meta">
         <Icon class="w-5 h-5" name="ph:calendar-blank-duotone" />
         <time :datetime="publishedIso">{{ publishedLabel }}</time>
         <span aria-hidden="true">·</span>
