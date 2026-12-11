@@ -52,7 +52,7 @@ function getThumbnail(item: Record<string, any> | undefined) {
                 v-if="getThumbnail(item.custom_attributes?.data)"
                 class="rounded-lg opacity-50 object-cover w-full h-full"
                 :alt="item.name"
-                :src="getThumbnail(item.custom_attributes.data)?.url"
+                :src="cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url)"
               >
               <div class="absolute inset-0 w-full h-full to-bg-black-10 bg-gradient-to-t from-black/80 via-black/50" />
             </div>

@@ -14,13 +14,19 @@ export default defineEventHandler(async (event) => {
   const rawContent = res?.data?.content?.data?.raw
   if (rawContent) {
     const htmlDoc = parse(rawContent)
-    const images = htmlDoc.querySelectorAll('img')
-    const baseUrl = 'https://www.ruralcrimewatch.ab.ca'
-    images.forEach((image) => {
-      const imgSrc = image.getAttribute('src')
-      if (!imgSrc.includes('https') || !imgSrc.includes('http')) {
-        image.setAttribute('src', baseUrl + imgSrc)
-      }
+    // Serve uploaded images through the app's cached /cms-files/ route; any
+    // other root-relative image still points at the website.
+    htmlDoc.querySelectorAll('img').forEach((image) => {
+      const src = image.getAttribute('src')
+      if (!src)
+        return
+      const proxied = cmsImageUrl(src)
+      if (proxied !== src)
+        image.setAttribute('src', proxied)
+      else if (src.startsWith('/') && !src.startsWith('//'))
+        image.setAttribute('src', `https://www.ruralcrimewatch.ab.ca${src}`)
+      // A srcset would send the browser straight to the website again.
+      image.removeAttribute('srcset')
     })
 
     res.data.htmlContent = htmlDoc.querySelector('#cntwrap').toString()

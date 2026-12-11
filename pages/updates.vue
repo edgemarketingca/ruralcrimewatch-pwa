@@ -36,7 +36,7 @@ function getThumbnail(item: Record<string, any> | undefined) {
               v-if="getThumbnail(item.custom_attributes?.data)"
               class="absolute inset-0 rounded-lg opacity-100 object-cover w-full h-full"
               :alt="item.name"
-              :src="getThumbnail(item.custom_attributes.data)?.url"
+              :src="cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url)"
               loading="lazy"
               decoding="async"
             >
