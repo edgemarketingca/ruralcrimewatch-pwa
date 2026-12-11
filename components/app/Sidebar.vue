@@ -23,14 +23,21 @@ const image = useImageOptimizer()
     aria-label="Sidebar"
   >
     <div class="flex flex-col justify-between h-full px-3 py-4 overflow-y-auto bg-gray-50 dark:bg-black border-r border-gray-400/20">
-      <button title="Collapse Sidebar" class="absolute right-2 top-2 dark:text-white" @click="collapsed = !collapsed">
+      <!-- 28px tap area around the small icon, clear of the logo link (touch target guidelines) -->
+      <button
+        :title="collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'"
+        :aria-label="collapsed ? 'Expand Sidebar' : 'Collapse Sidebar'"
+        class="absolute right-1 top-1 inline-flex h-7 w-7 items-center justify-center rounded-full text-gray-700 dark:text-white hover:bg-yellow-400 hover:text-black transition-colors"
+        @click="collapsed = !collapsed"
+      >
         <Icon :name="collapsed ? 'ph:circle' : 'carbon:circle-filled'" />
       </button>
       <div>
         <!-- <span class="text-white">
           {{ crime }}
         </span> -->
-        <NuxtLink title="Alberta Provincial Rural Crime Watch Association" class="flex justify-center" to="/">
+        <!-- The link covers only the logo, not the full width under the button -->
+        <NuxtLink title="Alberta Provincial Rural Crime Watch Association" class="flex w-fit mx-auto" :class="{ 'mt-5': collapsed }" to="/">
           <img :width="collapsed ? 50 : resize ? 70 : 110" class="transition-all" :src="image.src('/logo.png', 256, 80)" alt="Logo">
         </NuxtLink>
         <div class="border-t border-gray-400/30 my-4" />
