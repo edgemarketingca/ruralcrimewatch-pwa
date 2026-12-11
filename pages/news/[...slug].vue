@@ -241,6 +241,9 @@ $column-gap: 2rem;
       margin: 1.5rem 0;
     }
 
+    // Plain columns are just text, like on the website. (Resets the rounded
+    // grey boxes that public/appstyles.css gives every .ccm-layout-column;
+    // the card layouts below set their own surface.)
     .ccm-layout-column {
       float: none !important;
       width: auto !important;
@@ -248,6 +251,10 @@ $column-gap: 2rem;
       margin: 0;
       padding: 0;
       position: relative;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
     }
 
     .ccm-layout-column-inner {
