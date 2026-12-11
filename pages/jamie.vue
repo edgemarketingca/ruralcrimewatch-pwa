@@ -260,13 +260,36 @@ $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, 
   border-radius: 1rem;
   background: #fef9c3;
 
+  // the text column may shrink below its content, so it wraps instead of
+  // spilling out of the box
+  > div {
+    flex: 1;
+    min-width: 0;
+  }
   h2 {
     margin-bottom: 0.5rem;
     font-size: 1.75rem;
   }
   p {
     margin-bottom: 1rem;
+    padding: 0;
     line-height: 1.5;
+  }
+}
+// Narrow screens: icon above the heading, call buttons stacked full width
+@media (max-width: 640px) {
+  .jamie-safety {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+  }
+  .jamie-safety__calls {
+    flex-direction: column;
+
+    a {
+      display: flex;
+      justify-content: center;
+    }
   }
 }
 .jamie-safety__icon {
