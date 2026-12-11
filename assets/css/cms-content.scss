@@ -438,10 +438,13 @@ html .content-page .cms-content--resources > ul {
       outline-offset: 2px;
     }
 
-    // a phone number to call stands out
+    // a phone number to call stands out, and never breaks mid-number
     &:has(a[href^="tel:"]) {
       border-color: #facc15;
       background: #fef9c3;
+    }
+    a[href^="tel:"] {
+      overflow-wrap: normal;
     }
   }
 }
