@@ -122,7 +122,7 @@ const features = [
             <span>About the Jamie initiative</span>
             <Icon class="w-5 h-5 ms-auto shrink-0" name="ph:arrow-right-bold" />
           </NuxtLink>
-          <NuxtLink to="/crime/youth-hub">
+          <NuxtLink to="/youth-hub">
             <Icon class="w-6 h-6 shrink-0" name="ph:student-duotone" />
             <span>Youth Hub resources</span>
             <Icon class="w-5 h-5 ms-auto shrink-0" name="ph:arrow-right-bold" />

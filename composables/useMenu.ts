@@ -6,7 +6,7 @@ function isExternal(item: { _path?: string }) {
 
 export async function useMenu() {
   const { data } = await useAsyncData('navigation', async () =>
-    (await queryCollection('content').where('nav', '=', true).all())
+    (await queryCollection('content').where('nav', '=', true).order('stem', 'ASC').all())
       .map(page => ({ ...page, _path: page.path })))
 
   const menus = computed(() => {

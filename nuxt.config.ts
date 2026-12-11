@@ -50,9 +50,14 @@ export default defineNuxtConfig({
 
   // Old draft pages, removed; bookmarks and search results still land somewhere useful.
   routeRules: {
-    '/safety': { redirect: { to: '/crime/safety-hub', statusCode: 301 } },
+    '/safety': { redirect: { to: '/safety-hub', statusCode: 301 } },
     '/social-services': { redirect: { to: 'https://ab.211.ca/', statusCode: 301 } },
     '/crime-reporting': { redirect: { to: 'https://ocre-sielc.rcmp-grc.gc.ca/alberta', statusCode: 301 } },
+    // The hubs moved from /crime/... to the top level (there was never a /crime page).
+    '/crime': { redirect: { to: '/', statusCode: 301 } },
+    '/crime/fraud-hub': { redirect: { to: '/fraud-hub', statusCode: 301 } },
+    '/crime/safety-hub': { redirect: { to: '/safety-hub', statusCode: 301 } },
+    '/crime/youth-hub': { redirect: { to: '/youth-hub', statusCode: 301 } },
   },
 
   // Use Node's built-in SQLite (Node 22.5+, Vercel runs 24) instead of the
