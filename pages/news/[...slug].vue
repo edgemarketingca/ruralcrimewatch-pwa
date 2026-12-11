@@ -82,6 +82,8 @@ useSeoMeta({
 // define, so articles look the same however the visitor arrived.
 $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, sans-serif;
 $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
+$card-gap: 24px;
+$column-gap: 2rem;
 
 .content-page.news-article {
   font-family: $text-font;
@@ -220,68 +222,149 @@ $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
       clear: both;
     }
 
-    // Area layouts: stacked on narrow screens, columns on wide ones.
-    .one-third,
-    .two-third,
-    .thirds,
-    .full-width,
-    .half-half,
-    .quarters,
-    .one-quarter,
-    .three-quarter {
-      display: block;
-      width: 100%;
-      margin: 5px auto;
-      padding: 10px 0;
-      vertical-align: top;
-      min-height: 1px;
-      position: relative;
+    // ---- Column layouts ----------------------------------------------------
+    // The CMS uses these layouts: .halfhalf-layout (2 x .half-half),
+    // .thirds-layout (3 x .thirds), .quarters-layout (4 x .quarters),
+    // .onethird-layout / .twothird-layout (.one-third + .two-third),
+    // .fullwidth-layout (.full-width), and older .ccm-layout-column-wrapper
+    // layouts (any number of .ccm-layout-column).
+    //
+    // All of them sit on a grid: one column on narrow screens and the CMS's
+    // column count when there is room. Columns are separated by a gap rather
+    // than side margins, so every row's outer edges line up with the text and
+    // cards above and below it.
+    .ccm-layout,
+    .ccm-layout-column-wrapper {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: $column-gap;
+      margin: 1.5rem 0;
+      // Start below a floated article photo instead of being squeezed beside
+      // it, so the columns always span the full article width.
+      clear: both;
     }
 
+    .flextiles,
+    .chkbx,
+    .countit {
+      clear: both;
+    }
+
+    // Plain columns are just text, like on the website. (Resets the rounded
+    // grey boxes that public/appstyles.css gives every .ccm-layout-column;
+    // the card layouts below set their own surface.)
     .ccm-layout-column {
       float: none !important;
-      width: 100% !important;
+      width: auto !important;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      position: relative;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
     }
 
     .ccm-layout-column-inner {
-      margin: 55px 0 !important;
+      margin: 0 !important;
     }
 
-    // Checkpoint boxes: cards with a check mark, used for tips lists.
-    .chkbx {
-      margin: 35px auto;
+    // ---- Card layouts --------------------------------------------------------
+    //  .flextiles: each column is a white card
+    //  .chkbx:     a card with a check-mark badge
+    //  .countit:   a card with a number badge (1, 2, 3...)
+    // Cards use a smaller gap, and consecutive card blocks are spaced by the
+    // same gap, so stacked rows form one even grid.
+    .flextiles,
+    .chkbx,
+    .countit {
+      margin: 35px 0;
+
+      &:has(+ .flextiles),
+      &:has(+ .chkbx),
+      &:has(+ .countit) {
+        margin-bottom: 0;
+      }
+
+      & + .flextiles,
+      & + .chkbx,
+      & + .countit {
+        margin-top: $card-gap;
+      }
+
+      .ccm-layout,
+      .ccm-layout-column-wrapper {
+        gap: $card-gap;
+        margin: 0;
+      }
 
       .ccm-layout-column {
         background: #fff;
         box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
         border: 0;
-        padding: 55px 35px 35px 35px;
+        padding: 35px;
         color: #272727;
         border-radius: 0;
-        margin: 10px auto;
-        position: relative;
         box-sizing: border-box;
+      }
+    }
+
+    // Badge: black symbol in a brand-yellow box, readable in both themes
+    // (a yellow symbol alone would be too faint on a white card).
+    .chkbx .ccm-layout-column::before,
+    .countit .ccm-layout-column::before {
+      line-height: 1;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin: 0 0 15px;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 0.5rem;
+      background: #facc15;
+      color: #000;
+    }
+
+    .chkbx .ccm-layout-column::before {
+      content: '\f00c';
+      font-family: 'Font Awesome 6 Free';
+      font-weight: 900;
+      font-size: 1.25rem;
+    }
+
+    .countit {
+      counter-reset: section;
+
+      .ccm-layout-column {
+        counter-increment: section;
 
         &::before {
-          content: '\f00c';
-          font-family: 'Font Awesome 6 Free';
-          font-weight: 900;
-          padding: 12px;
+          content: counter(section);
+          font-family: $heading-font;
+          font-weight: 600;
           font-size: 1.5rem;
-          margin: 0;
-          display: inline-flex;
-          text-align: center;
-          color: #000;
         }
       }
+    }
 
-      .ccm-layout-column-inner {
-        margin: 15px 0 0 !important;
-      }
+    // Long URLs shown as link text can wrap instead of widening the page.
+    a {
+      overflow-wrap: anywhere;
     }
 
     a.tel-link {
       white-space: nowrap;
+    }
+
+    // Medium width: four-column layouts become 2 x 2; older layouts with two
+    // or more columns go two across.
+    @container (min-width: 560px) {
+      .quarters-layout,
+      .ccm-layout-column-wrapper:has(> :nth-child(2)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     // Website at >= 1000px window: content area is about 850px wide.
@@ -296,91 +379,29 @@ $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
         margin: 0 0 25px 25px;
       }
 
-      .one-third,
-      .two-third,
-      .thirds,
-      .full-width,
-      .half-half,
-      .one-quarter,
-      .three-quarter {
-        min-height: 10px;
-        display: inline-block;
+      .halfhalf-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .one-third,
-      .thirds {
-        width: 33.3333%;
+      .thirds-layout,
+      .ccm-layout-column-wrapper:has(> :nth-child(3):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
 
-      .two-third {
-        width: 66.6666%;
+      .onethird-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
       }
 
-      .half-half {
-        width: 50%;
+      .twothird-layout {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
       }
+    }
 
-      .full-width {
-        width: 100%;
-        display: block;
-        clear: both;
-      }
-
-      .onethird-layout .two-third,
-      .twothird-layout .two-third {
-        width: 62.6666%;
-      }
-
-      .onethird-layout .two-third {
-        margin-left: 4%;
-      }
-
-      .twothird-layout .two-third {
-        margin-right: 4%;
-      }
-
-      .thirds-layout {
-        display: flex;
-        text-align: inherit;
-        align-content: flex-start;
-        flex-wrap: wrap;
-
-        .thirds {
-          width: auto;
-          text-align: inherit;
-          margin: 15px 3%;
-          flex: 3;
-          display: inline;
-        }
-
-        .thirds:nth-child(2) {
-          margin-left: 3%;
-          margin-right: 3%;
-        }
-      }
-
-      .halfhalf-layout .half-half {
-        width: 48%;
-      }
-
-      .halfhalf-layout .half-half:first-child {
-        margin-right: 4%;
-      }
-
-      .ccm-layout-column-inner {
-        margin-top: 25px !important;
-        margin-bottom: 25px !important;
-      }
-
-      .chkbx .thirds.ccm-layout-column {
-        margin: 15px 1%;
-        flex: 1;
-        flex-basis: 25% !important;
-      }
-
-      .chkbx .thirds-layout .thirds:nth-child(2) {
-        margin-left: 1%;
-        margin-right: 1%;
+    // Wide: four-column layouts go four across.
+    @container (min-width: 970px) {
+      .quarters-layout,
+      .ccm-layout-column-wrapper:has(> :nth-child(4):last-child) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
 
@@ -414,14 +435,12 @@ $text-font: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, sans-serif;
     border-color: rgb(64 64 64);
   }
 
-  .chkbx .ccm-layout-column {
+  .flextiles .ccm-layout-column,
+  .chkbx .ccm-layout-column,
+  .countit .ccm-layout-column {
     background: rgb(38 38 38);
     color: #fff;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
-
-    &::before {
-      color: #facc15;
-    }
   }
 }
 </style>
