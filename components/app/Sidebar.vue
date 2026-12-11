@@ -11,7 +11,7 @@ const resize = computed(() => {
   return true
 })
 
-const { appMenus, externalMenus } = await useMenu()
+const { appMenus, featureMenus, externalMenus } = await useMenu()
 </script>
 
 <template>
@@ -33,6 +33,11 @@ const { appMenus, externalMenus } = await useMenu()
         </NuxtLink>
         <div class="border-t border-gray-400/30 my-4" />
         <AppNav class="space-y-2" :items="appMenus" :collapsed="collapsed" />
+        <h2 v-if="!collapsed" class="mt-6 mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+          Feature Resources
+        </h2>
+        <div v-else class="border-t border-gray-400/30 my-4" title="Feature Resources" />
+        <AppNav class="space-y-2" :items="featureMenus" :collapsed="collapsed" />
         <template v-if="externalMenus.length">
           <h2 v-if="!collapsed" class="mt-6 mb-2 px-2 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
             External Resources
