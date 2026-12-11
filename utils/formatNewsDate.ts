@@ -1,7 +1,7 @@
-// Alberta time for news dates.
+// Alberta time for news dates, and reading the CMS's scheduled times.
 //
-// Alberta has stayed on UTC-6 all year since November 2026 (it no longer
-// falls back to UTC-7). A fixed offset is used instead of the
+// Displayed dates: Alberta has stayed on UTC-6 all year since November 2026
+// (it no longer falls back to UTC-7). A fixed offset is used instead of the
 // 'America/Edmonton' time zone, so dates don't depend on whether the server's
 // or the visitor's time zone data already has that change. Using the same
 // offset on the server (UTC on Vercel) and in the browser also keeps both
@@ -36,14 +36,33 @@ export function albertaDateIso(value: string | number | Date | null | undefined)
   return date ? new Date(date.getTime() + ALBERTA_OFFSET_MS).toISOString().slice(0, 10) : ''
 }
 
-// The CMS gives scheduled publish times as Alberta clock time with no zone,
-// e.g. "2026-12-11 08:00:00". Read them as Alberta time (UTC-6), not as the
-// server's or visitor's local time. Returns null for an empty or bad value.
-export function parseCmsAlbertaTime(value: string | null | undefined): Date | null {
+// The CMS server's own time zone. The CMS stores and sends times in its system
+// zone, which is Pacific (Vancouver datacenter): UTC-7 year-round since BC's
+// change in November 2026. Its dashboard "site" zone doesn't change these.
+const CMS_FALLBACK_OFFSET = '-07:00'
+const ZONED = /(?:Z|[+-]\d{2}:?\d{2})$/
+
+// The offset at the end of a CMS timestamp, e.g. "-07:00" from
+// "2026-12-10T17:09:36-07:00".
+function offsetOf(value: string | null | undefined): string | null {
+  const match = String(value ?? '').trim().match(/([+-]\d{2}):?(\d{2})$/)
+  return match ? `${match[1]}:${match[2]}` : null
+}
+
+// The CMS gives scheduled publish times as clock time in its own (server)
+// zone with no offset, e.g. "2026-12-11 08:00:00". Read them in that zone so
+// the app publishes at the same moment as the website. The zone is taken from
+// another date the CMS sent for the same page (e.g. its last-updated time),
+// which carries the offset, so the app follows the CMS if its zone changes.
+// Returns null for an empty or bad value.
+export function parseCmsServerTime(
+  value: string | null | undefined,
+  zonedReference?: string | null,
+): Date | null {
   if (!value)
     return null
   const iso = String(value).trim().replace(' ', 'T')
-  // Leave values that already carry a zone ("Z" or "+hh:mm") as they are.
-  const date = new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(iso) ? iso : `${iso}${ALBERTA_UTC_OFFSET}`)
+  const offset = offsetOf(zonedReference) ?? CMS_FALLBACK_OFFSET
+  const date = new Date(ZONED.test(iso) ? iso : `${iso}${offset}`)
   return Number.isNaN(date.getTime()) ? null : date
 }

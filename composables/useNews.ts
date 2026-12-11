@@ -1,8 +1,12 @@
-// The CMS gives the scheduled publish time as Alberta clock time with no zone
-// ("2026-12-11 08:00:00"). Read it as Alberta time (UTC-6); reading it as
-// the server's time (UTC on Vercel) published scheduled posts 6 hours early.
+// The CMS gives the scheduled publish time as clock time in its server zone
+// with no offset ("2026-12-11 08:00:00"). Read it in that zone, using the
+// offset on the page's last-updated date, so a post appears in the app at the
+// same moment as on the website.
 function isPublished(page: any, now = new Date()) {
-  const publishAt = parseCmsAlbertaTime(page?.version?.data?.date_public)
+  const publishAt = parseCmsServerTime(
+    page?.version?.data?.date_public,
+    page?.date_last_updated ?? page?.date_added,
+  )
   return Boolean(publishAt) && publishAt! < now
 }
 
