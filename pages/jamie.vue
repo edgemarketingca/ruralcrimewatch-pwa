@@ -276,22 +276,6 @@ $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, 
     line-height: 1.5;
   }
 }
-// Narrow screens: icon above the heading, call buttons stacked full width
-@media (max-width: 640px) {
-  .jamie-safety {
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.25rem;
-  }
-  .jamie-safety__calls {
-    flex-direction: column;
-
-    a {
-      display: flex;
-      justify-content: center;
-    }
-  }
-}
 .jamie-safety__icon {
   flex-shrink: 0;
   width: 2.5rem;
@@ -335,6 +319,24 @@ $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, 
   }
 }
 
+// Narrow screens: icon above the heading, call buttons stacked full width
+@media (max-width: 640px) {
+  .jamie-safety {
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem;
+  }
+  .jamie-safety__calls {
+    flex-direction: column;
+
+    a {
+      display: flex;
+      justify-content: center;
+      white-space: normal;
+      text-align: center;
+    }
+  }
+}
 .jamie-section h2 {
   margin-bottom: 1.25rem;
   font-size: 2rem;
