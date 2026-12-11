@@ -239,6 +239,15 @@ $column-gap: 2rem;
       grid-template-columns: minmax(0, 1fr);
       gap: $column-gap;
       margin: 1.5rem 0;
+      // Start below a floated article photo instead of being squeezed beside
+      // it, so the columns always span the full article width.
+      clear: both;
+    }
+
+    .flextiles,
+    .chkbx,
+    .countit {
+      clear: both;
     }
 
     // Plain columns are just text, like on the website. (Resets the rounded
