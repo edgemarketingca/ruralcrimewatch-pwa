@@ -1,8 +1,9 @@
-// The CMS gives dates as "2026-12-03 07:24:00". Older Safari versions
-// cannot parse a date with a space, so use the ISO "T" form before comparing.
+// The CMS gives the scheduled publish time as Alberta clock time with no zone
+// ("2026-12-11 08:00:00"). Read it as Alberta time (UTC-6); reading it as
+// the server's time (UTC on Vercel) published scheduled posts 6 hours early.
 function isPublished(page: any, now = new Date()) {
-  const date = page?.version?.data?.date_public
-  return Boolean(date) && new Date(String(date).replace(' ', 'T')) < now
+  const publishAt = parseCmsAlbertaTime(page?.version?.data?.date_public)
+  return Boolean(publishAt) && publishAt! < now
 }
 
 function isNewsArticle(page: any) {
