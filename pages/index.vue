@@ -40,7 +40,8 @@ function getThumbnail(item: Record<string, any> | undefined) {
              is measured from the slide, so subtract 8px for the card edge. -->
           <NuxtLink :to="item.path" class="flex h-full w-full items-center justify-center">
             <div class="bg-neutral-800 absolute inset-0 -z-20 mx-2 rounded-lg" />
-            <div class="absolute inset-0 pointer-events-none -z-10 mx-2 rounded-lg group-hover:border border-primary">
+            <!-- overflow-hidden clips the image and gradient to the rounded corners -->
+            <div class="absolute inset-0 pointer-events-none -z-10 mx-2 rounded-lg overflow-hidden group-hover:border border-primary">
               <!-- <img
             v-if="item.thumbnail"
             class="rounded-lg opacity-50 object-cover w-full h-full"
