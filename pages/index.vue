@@ -132,11 +132,14 @@ watchEffect(() => {
       <button
         type="button"
         class="carousel-toggle"
+        :class="{ 'carousel-toggle--paused': !playing }"
         :aria-label="playing ? 'Pause slideshow' : 'Play slideshow'"
         :title="playing ? 'Pause slideshow' : 'Play slideshow'"
         @click="playing = !playing"
       >
-        <Icon class="w-4 h-4" :name="playing ? 'ph:pause-fill' : 'ph:play-fill'" />
+        <Icon class="w-4 h-4 shrink-0" :name="playing ? 'ph:pause-fill' : 'ph:play-fill'" />
+        <!-- Text from 640px up; phones show the icon only so the dots fit -->
+        <span class="carousel-toggle__text" aria-hidden="true">{{ playing ? 'Pause' : 'Play' }}</span>
       </button>
     </div>
     <AppCard
@@ -204,12 +207,18 @@ watchEffect(() => {
   transform: none;
   height: 40px;
   align-items: center;
-  /* keep the dots clear of the pause button on narrow screens */
+  /* keep the dots clear of the pause button */
   padding: 0 44px;
 }
+@media (min-width: 640px) {
+  .home-carousel .carousel__pagination {
+    padding: 0 104px;
+  }
+}
 
-/* Pause / play button, centred in the 40px dots row, right-aligned with the
-   slide card. Same look as the header icon buttons. */
+/* Pause / Play button, centred in the 40px dots row, right-aligned with the
+   slide card. Playing: a plain outlined button. Paused: solid yellow, so it
+   stands out as the way to start the slideshow again. Hover fills it in. */
 .home-carousel .carousel-toggle {
   position: absolute;
   right: 8px;
@@ -217,28 +226,67 @@ watchEffect(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
+  gap: 6px;
   height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  border: 1px solid #a3a3a3;
   border-radius: 9999px;
-  color: #404040;
-  background-color: #e5e5e5;
-  transition: background-color 0.15s, color 0.15s;
+  color: #262626;
+  background-color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+.home-carousel .carousel-toggle__text {
+  display: none;
+}
+@media (min-width: 640px) {
+  .home-carousel .carousel-toggle {
+    padding: 0 14px 0 12px;
+  }
+  .home-carousel .carousel-toggle__text {
+    display: inline;
+  }
 }
 .home-carousel .carousel-toggle:hover {
+  border-color: #facc15;
   background-color: #facc15;
   color: #000;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+.home-carousel .carousel-toggle:active {
+  transform: scale(0.95);
 }
 .home-carousel .carousel-toggle:focus-visible {
   outline: 2px solid #facc15;
   outline-offset: 2px;
 }
 .dark .home-carousel .carousel-toggle {
+  border-color: #737373;
   color: #fff;
-  background-color: #404040;
+  background-color: #262626;
 }
 .dark .home-carousel .carousel-toggle:hover {
+  border-color: #facc15;
   background-color: #facc15;
   color: #000;
+}
+
+/* Paused */
+.home-carousel .carousel-toggle--paused,
+.dark .home-carousel .carousel-toggle--paused {
+  border-color: #facc15;
+  background-color: #facc15;
+  color: #000;
+}
+.home-carousel .carousel-toggle--paused:hover,
+.dark .home-carousel .carousel-toggle--paused:hover {
+  border-color: #facc15;
+  background-color: #000;
+  color: #facc15;
 }
 
 /* Carousel colours (vue3-carousel 0.19 CSS variables). */
