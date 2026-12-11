@@ -15,10 +15,10 @@ export function useImageOptimizer() {
     return `/_vercel/image?url=${encodeURIComponent(url)}&w=${width}&q=${quality}`
   }
 
-  function srcset(url: string | undefined, widths: Width[]) {
+  function srcset(url: string | undefined, widths: Width[], quality = 70) {
     if (!url || !enabled || !url.startsWith('/'))
       return undefined
-    return widths.map(width => `${src(url, width)} ${width}w`).join(', ')
+    return widths.map(width => `${src(url, width, quality)} ${width}w`).join(', ')
   }
 
   return { src, srcset }
