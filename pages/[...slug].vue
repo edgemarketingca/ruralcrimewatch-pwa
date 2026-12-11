@@ -14,7 +14,7 @@ const image = useImageOptimizer()
 const toc = computed(() => page.value?.body?.toc ?? { links: [] })
 
 // Hub resource lists (Fraud, Safety, Youth) show as cards; see cms-content.scss.
-const isHub = computed(() => route.path.startsWith('/crime/'))
+const isHub = computed(() => /^\/(?:fraud|safety|youth)-hub$/.test(route.path.replace(/\/+$/, '')))
 
 // Mobile "On this page": close the menu once a section is picked.
 const mobileToc = ref<HTMLDetailsElement>()
