@@ -137,9 +137,7 @@ watchEffect(() => {
         :title="playing ? 'Pause slideshow' : 'Play slideshow'"
         @click="playing = !playing"
       >
-        <Icon class="w-4 h-4 shrink-0" :name="playing ? 'ph:pause-fill' : 'ph:play-fill'" />
-        <!-- Text from 640px up; phones show the icon only so the dots fit -->
-        <span class="carousel-toggle__text" aria-hidden="true">{{ playing ? 'Pause' : 'Play' }}</span>
+        <Icon class="w-4 h-4" :name="playing ? 'ph:pause-fill' : 'ph:play-fill'" />
       </button>
     </div>
     <AppCard
@@ -210,15 +208,11 @@ watchEffect(() => {
   /* keep the dots clear of the pause button */
   padding: 0 44px;
 }
-@media (min-width: 640px) {
-  .home-carousel .carousel__pagination {
-    padding: 0 104px;
-  }
-}
 
-/* Pause / Play button, centred in the 40px dots row, right-aligned with the
-   slide card. Playing: a plain outlined button. Paused: solid yellow, so it
-   stands out as the way to start the slideshow again. Hover fills it in. */
+/* Pause / Play button: a 32px circle centred in the 40px dots row,
+   right-aligned with the slide card. Playing: outlined. Paused: solid yellow,
+   so it stands out as the way to start the slideshow again. Hover fills it,
+   with a shadow lift; a click presses it in. */
 .home-carousel .carousel-toggle {
   position: absolute;
   right: 8px;
@@ -226,30 +220,14 @@ watchEffect(() => {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  width: 32px;
   height: 32px;
-  min-width: 32px;
-  padding: 0 8px;
   border: 1px solid #a3a3a3;
   border-radius: 9999px;
   color: #262626;
   background-color: #fff;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  line-height: 1;
   cursor: pointer;
   transition: background-color 0.15s, color 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.1s;
-}
-.home-carousel .carousel-toggle__text {
-  display: none;
-}
-@media (min-width: 640px) {
-  .home-carousel .carousel-toggle {
-    padding: 0 14px 0 12px;
-  }
-  .home-carousel .carousel-toggle__text {
-    display: inline;
-  }
 }
 .home-carousel .carousel-toggle:hover {
   border-color: #facc15;
