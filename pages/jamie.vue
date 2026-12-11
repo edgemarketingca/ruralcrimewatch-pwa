@@ -225,6 +225,22 @@ $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, 
     outline-offset: 3px;
   }
 }
+// Phones: smaller picture and a full-width button, so the button is on screen
+@media (max-width: 767px) {
+  .jamie-hero__img {
+    max-width: 10rem;
+  }
+  .jamie-hero__text {
+    text-align: center;
+  }
+  .content-page.jamie-page .jamie-cta {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: 0.9rem 1rem;
+    font-size: 1rem;
+  }
+}
 .jamie-hero__note {
   margin-top: 0.75rem;
   font-size: 0.8125rem;
