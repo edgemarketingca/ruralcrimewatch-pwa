@@ -69,6 +69,28 @@ export async function useNewsList() {
 // 30-item list the News page shows). Null when the path is not a published
 // article. Call useArticle(summary.id) after it, from the page itself: Nuxt
 // composables lose their context after an await inside another composable.
+// The latest published articles other than the one being read, for the
+// "More news" row at the end of an article.
+export async function useMoreNews(path: string, count = 3) {
+  const now = new Date()
+  const { data: moreNews } = await useFetch('/api/pages', {
+    method: 'POST',
+    key: `news-more:${path}`,
+    transform: (data: any[]) => (data ?? [])
+      .filter((page: any) => isNewsArticle(page) && isPublished(page, now) && page.path !== path)
+      .slice(0, count)
+      .map((page: any) => ({
+        path: page.path as string,
+        name: page.name as string,
+        date: page.date_added as string,
+        thumbnail: (page.custom_attributes?.data ?? [])
+          .find((attribute: any) => attribute.handle === 'thumbnail')?.value?.data?.url as string | undefined,
+      })),
+  })
+
+  return { moreNews }
+}
+
 export async function useNewsArticleSummary(path: string) {
   const { data: summary } = await useFetch('/api/pages', {
     method: 'POST',

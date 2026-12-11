@@ -49,10 +49,16 @@ watchEffect(() => {
 
 <template>
   <main class="">
-    <div class="top-4 flex justify-center items-center bg-primary p-2 rounded-lg mb-6">
-      <NuxtLink title="Report Suspicous Activity" class="p-2" to="tel:310-7267">
-        <span class="font-bold text-l justify-center items-center text-black">Report suspicious activity in Alberta :: Call 310-RCMP (7267)</span>
-      </NuxtLink>
+    <!-- Emergencies go to 911; the RCMP non-emergency line is for suspicious activity -->
+    <div class="top-4 flex flex-col sm:flex-row flex-wrap justify-center items-center gap-x-6 gap-y-1 bg-primary p-2 rounded-lg mb-6 text-black">
+      <a href="tel:911" class="emergency-911 flex items-center gap-2 px-3 py-1.5 rounded-md bg-black text-white font-bold">
+        <Icon class="w-5 h-5 text-primary" name="ph:siren-fill" />
+        Emergency? Call 911
+      </a>
+      <a href="tel:310-7267" class="report-310 flex items-center gap-2 p-2 font-bold text-center">
+        <Icon class="w-5 h-5 shrink-0" name="ph:phone-fill" />
+        Report suspicious activity :: Call 310-RCMP (7267)
+      </a>
     </div>
   </main>
   <!--
@@ -267,6 +273,22 @@ watchEffect(() => {
   border-color: #facc15;
   background-color: #000;
   color: #facc15;
+}
+
+/* Emergency bar links: clear hover so they read as tappable */
+.emergency-911 {
+  transition: background-color 0.15s, color 0.15s;
+}
+.emergency-911:hover {
+  background-color: #b91c1c;
+}
+.report-310 {
+  border-radius: 0.375rem;
+  transition: background-color 0.15s;
+}
+.report-310:hover {
+  background-color: rgb(0 0 0 / 0.1);
+  text-decoration: underline;
 }
 
 /* Carousel colours (vue3-carousel 0.19 CSS variables). */
