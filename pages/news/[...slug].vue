@@ -340,6 +340,11 @@ $column-gap: 2rem;
       }
     }
 
+    // Long URLs shown as link text can wrap instead of widening the page.
+    a {
+      overflow-wrap: anywhere;
+    }
+
     a.tel-link {
       white-space: nowrap;
     }
