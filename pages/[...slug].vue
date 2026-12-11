@@ -22,28 +22,59 @@ function closeMobileToc() {
 }
 
 // Desktop contents: highlight the last section heading that has scrolled up
-// past the sticky title bar (about 120px from the top).
+// past the sticky title bar (about 120px from the top). The last sections may
+// be too short to ever get there, so at the bottom of the page the last one
+// is highlighted, and a clicked item stays highlighted until the reader
+// scrolls by hand.
 const activeId = ref<string>()
 const tocIds = computed(() => toc.value.links.flatMap((link: any) => [link.id, ...(link.children ?? []).map((child: any) => child.id)]))
+let pickedId: string | undefined
 function updateActiveSection() {
+  if (pickedId) {
+    activeId.value = pickedId
+    return
+  }
+  const ids = tocIds.value
+  const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4
+  if (atBottom && ids.length) {
+    activeId.value = ids[ids.length - 1]
+    return
+  }
   let current: string | undefined
-  for (const id of tocIds.value) {
+  for (const id of ids) {
     const heading = document.getElementById(id)
     if (heading && heading.getBoundingClientRect().top <= 120)
       current = id
   }
   activeId.value = current
 }
+function pickSection(id: string) {
+  pickedId = id
+  activeId.value = id
+}
+function releasePick() {
+  if (!pickedId)
+    return
+  pickedId = undefined
+  updateActiveSection()
+}
 let frame = 0
 function onScroll() {
   cancelAnimationFrame(frame)
   frame = requestAnimationFrame(updateActiveSection)
 }
+const manualScrollEvents = ['wheel', 'touchmove', 'keydown'] as const
 onMounted(() => {
   updateActiveSection()
   window.addEventListener('scroll', onScroll, { passive: true })
+  for (const name of manualScrollEvents)
+    window.addEventListener(name, releasePick, { passive: true })
 })
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  for (const name of manualScrollEvents)
+    window.removeEventListener(name, releasePick)
+})
 </script>
 
 <template>
@@ -97,6 +128,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
                 class="hub-toc__link"
                 :class="{ 'is-active': activeId === item.id }"
                 :aria-current="activeId === item.id ? 'location' : undefined"
+                @click="pickSection(item.id)"
               >
                 {{ item.text }}
               </NuxtLink>
@@ -106,6 +138,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
                     :to="`#${child.id}`"
                     class="hub-toc__link hub-toc__link--sub"
                     :class="{ 'is-active': activeId === child.id }"
+                    @click="pickSection(child.id)"
                   >
                     {{ child.text }}
                   </NuxtLink>
