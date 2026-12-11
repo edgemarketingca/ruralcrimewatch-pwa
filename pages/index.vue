@@ -64,16 +64,25 @@ onMounted(() => {
 
 <template>
   <main class="">
-    <!-- Emergencies go to 911; the RCMP non-emergency line is for suspicious activity -->
-    <div class="top-4 flex flex-col sm:flex-row flex-wrap justify-center items-center gap-x-6 gap-y-1 bg-primary p-2 rounded-lg mb-6 text-black">
-      <a href="tel:911" class="emergency-911 flex items-center gap-2 px-3 py-1.5 rounded-md bg-black text-white font-bold">
-        <Icon class="w-5 h-5 text-primary" name="ph:siren-fill" />
-        Emergency? Call 911
-      </a>
-      <a href="tel:310-7267" class="report-310 flex items-center gap-2 p-2 font-bold text-center">
-        <Icon class="w-5 h-5 shrink-0" name="ph:phone-fill" />
-        Report suspicious activity :: Call 310-RCMP (7267)
-      </a>
+    <!--
+      Emergencies go to 911; the RCMP non-emergency line is for suspicious
+      activity. Each question stays next to its call button when the bar wraps.
+    -->
+    <div class="top-4 flex flex-col sm:flex-row flex-wrap justify-center items-center gap-x-8 gap-y-2 bg-primary p-2 rounded-lg mb-6 text-black">
+      <div class="flex flex-wrap justify-center items-center gap-x-4 gap-y-1">
+        <strong>Emergency?</strong>
+        <a href="tel:911" class="call-button emergency-911 flex items-center gap-2 px-3 py-1.5 rounded-md bg-black text-white font-bold whitespace-nowrap">
+          <Icon class="w-5 h-5 shrink-0 text-primary" name="ph:siren-fill" />
+          Call 911
+        </a>
+      </div>
+      <div class="flex flex-wrap justify-center items-center gap-x-4 gap-y-1">
+        <strong>Reporting Suspicious Activity?</strong>
+        <a href="tel:310-7267" class="call-button report-310 flex items-center gap-2 px-3 py-1.5 rounded-md bg-black text-white font-bold whitespace-nowrap">
+          <Icon class="w-5 h-5 shrink-0 text-primary" name="ph:phone-fill" />
+          Call 310-RCMP (7267)
+        </a>
+      </div>
     </div>
   </main>
   <!--
@@ -308,20 +317,17 @@ onMounted(() => {
   color: #facc15;
 }
 
-/* Emergency bar links: clear hover so they read as tappable */
-.emergency-911 {
+/* Emergency bar call buttons: clear hover so they read as tappable.
+   911 turns red; the RCMP line turns dark grey. */
+.call-button {
+  text-decoration: none;
   transition: background-color 0.15s, color 0.15s;
 }
 .emergency-911:hover {
   background-color: #b91c1c;
 }
-.report-310 {
-  border-radius: 0.375rem;
-  transition: background-color 0.15s;
-}
 .report-310:hover {
-  background-color: rgb(0 0 0 / 0.1);
-  text-decoration: underline;
+  background-color: #3e3e3e;
 }
 
 /* Carousel colours (vue3-carousel 0.19 CSS variables). */
