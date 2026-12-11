@@ -40,7 +40,8 @@ function getThumbnail(item: Record<string, any> | undefined) {
              is measured from the slide, so subtract 8px for the card edge. -->
           <NuxtLink :to="item.path" class="flex h-full w-full items-center justify-center">
             <div class="bg-neutral-800 absolute inset-0 -z-20 mx-2 rounded-lg" />
-            <div class="absolute inset-0 pointer-events-none -z-10 mx-2 rounded-lg group-hover:border border-primary">
+            <!-- overflow-hidden clips the image and gradient to the rounded corners -->
+            <div class="absolute inset-0 pointer-events-none -z-10 mx-2 rounded-lg overflow-hidden group-hover:border border-primary">
               <!-- <img
             v-if="item.thumbnail"
             class="rounded-lg opacity-50 object-cover w-full h-full"
@@ -56,9 +57,10 @@ function getThumbnail(item: Record<string, any> | undefined) {
               <div class="absolute inset-0 w-full h-full to-bg-black-10 bg-gradient-to-t from-black/80 via-black/50" />
             </div>
             <!-- Same column on every slide: centred, at most 42rem wide, with fixed
-             side padding (24px from the card edge on phones, 40px on larger
-             screens) and room at the bottom for the date / Read More row. -->
-            <div class="w-full max-w-2xl px-8 sm:px-12 pt-6 pb-16 flex flex-col gap-4">
+             side padding (40px from the card edge on phones, 48px on larger
+             screens, about 10px clear of the arrows) and room at the bottom
+             for the date / Read More row. -->
+            <div class="w-full max-w-2xl px-12 sm:px-14 pt-6 pb-16 flex flex-col gap-4">
               <h2 class="line-clamp-3 font-sans leading-[1.5] tracking-normal text-white antialiased font-bold drop-shadow-lg text-2xl">
                 {{ item.name }}
               </h2>
@@ -167,6 +169,23 @@ function getThumbnail(item: Record<string, any> | undefined) {
 }
 .dark .home-carousel {
   --vc-pgn-background-color: #777;
+}
+
+/* Arrows sit inside the slide card (which is inset 8px from the slide edge):
+   on its edge on phones, 8px in on larger screens, clear of the text. */
+.home-carousel .carousel__prev {
+  left: 8px;
+}
+.home-carousel .carousel__next {
+  right: 8px;
+}
+@media (min-width: 640px) {
+  .home-carousel .carousel__prev {
+    left: 16px;
+  }
+  .home-carousel .carousel__next {
+    right: 16px;
+  }
 }
 .home-carousel .carousel__pagination-button:not(.carousel__pagination-button--active):hover {
   background-color: #222;
