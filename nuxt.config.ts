@@ -1,3 +1,5 @@
+import process from 'node:process'
+
 export default defineNuxtConfig({
 
   app: {
@@ -34,6 +36,25 @@ export default defineNuxtConfig({
     options: { scrollBehaviorType: 'smooth' },
   },
 
+  // Links fetch their page's code when hovered, focused or touched, not as
+  // soon as they're on screen. Otherwise the always-visible sidebar link to
+  // the Boundary Map downloads its ~370 KB map library and boundary data on
+  // every page, which costs rural visitors data for a map they may not open.
+  experimental: {
+    defaults: {
+      nuxtLink: {
+        prefetchOn: { visibility: false, interaction: true },
+      },
+    },
+  },
+
+  // Old draft pages, removed; bookmarks and search results still land somewhere useful.
+  routeRules: {
+    '/safety': { redirect: { to: '/crime/safety-hub', statusCode: 301 } },
+    '/social-services': { redirect: { to: 'https://ab.211.ca/', statusCode: 301 } },
+    '/crime-reporting': { redirect: { to: 'https://ocre-sielc.rcmp-grc.gc.ca/alberta', statusCode: 301 } },
+  },
+
   // Use Node's built-in SQLite (Node 22.5+, Vercel runs 24) instead of the
   // better-sqlite3 native add-on.
   content: {
@@ -66,6 +87,26 @@ export default defineNuxtConfig({
     // Sent to the browser. Set with NUXT_PUBLIC_MAPBOX_TOKEN.
     public: {
       mapboxToken: '',
+      // Vercel builds resize images through /_vercel/image (see nitro below);
+      // elsewhere (local dev) images load at full size.
+      imageOptimizer: Boolean(process.env.VERCEL),
+    },
+  },
+
+  // Vercel image resizing: pictures are requested at the width they're shown
+  // and served as WebP. The website's uploads are 1080px PNGs of about 1 MB.
+  // Widths must be listed here; composables/useImageOptimizer.ts uses them.
+  nitro: {
+    vercel: {
+      config: {
+        version: 3,
+        images: {
+          sizes: [256, 384, 640, 828, 1080, 1600],
+          domains: [],
+          formats: ['image/webp'],
+          minimumCacheTTL: 2592000,
+        },
+      },
     },
   },
 

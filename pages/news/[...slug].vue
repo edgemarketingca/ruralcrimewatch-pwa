@@ -34,6 +34,7 @@ const readingMinutes = computed(() => {
 })
 
 const { moreNews } = await useMoreNews(path)
+const optimized = useImageOptimizer()
 
 const title = computed(() => attributes.value.meta_title || article.value?.name)
 const description = computed(() => attributes.value.meta_description || summary.value?.description)
@@ -86,7 +87,7 @@ useSeoMeta({
         <li v-for="item in moreNews" :key="item.path">
           <NuxtLink :to="item.path" class="news-more__card">
             <div class="news-more__img">
-              <img v-if="item.thumbnail" :src="cmsImageUrl(item.thumbnail)" alt="" loading="lazy" decoding="async">
+              <img v-if="item.thumbnail" :src="optimized.src(cmsImageUrl(item.thumbnail), 640)" :srcset="optimized.srcset(cmsImageUrl(item.thumbnail), [384, 640, 828])" sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw" alt="" loading="lazy" decoding="async">
             </div>
             <div class="news-more__text">
               <h3>{{ item.name }}</h3>

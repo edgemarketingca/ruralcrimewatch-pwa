@@ -9,6 +9,8 @@ const { data: page } = await useAsyncData(`content:${route.path}`, () =>
 if (!page.value)
   throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
 
+const image = useImageOptimizer()
+
 const toc = computed(() => page.value?.body?.toc ?? { links: [] })
 
 // Hub resource lists (Fraud, Safety, Youth) show as cards; see cms-content.scss.
@@ -93,7 +95,7 @@ onBeforeUnmount(() => {
     </div>
     <section class="grid grid-cols-12 gap-6">
       <div :key="page.id" :class="toc.links.length ? 'col-span-12 lg:col-span-9' : 'col-span-12'">
-        <img class="w-full h-[30rem] object-cover rounded-lg mb-4 border border-neutral-400/20" :src="page.image" :alt="page.title">
+        <img class="w-full h-[30rem] object-cover rounded-lg mb-4 border border-neutral-400/20" :src="image.src(page.image, 1080)" :srcset="image.srcset(page.image, [640, 828, 1080, 1600])" sizes="(min-width: 1024px) 75vw, 100vw" :alt="page.title" fetchpriority="high">
         <!-- Below 1024px the side contents list is hidden, so offer it as a menu -->
         <details v-if="toc.links.length" ref="mobileToc" class="mobile-toc lg:hidden mb-4 rounded-lg bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700">
           <summary class="flex items-center justify-between gap-2 p-4 font-bold cursor-pointer select-none">

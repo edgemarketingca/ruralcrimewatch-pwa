@@ -2,6 +2,8 @@
 defineProps<{
   item: any
 }>()
+
+const image = useImageOptimizer()
 </script>
 
 <template>
@@ -14,7 +16,7 @@ defineProps<{
   >
     <div
       class="absolute inset-0 m-0 h-full w-full overflow-hidden rounded-none bg-transparent bg-cover bg-clip-border bg-center shadow-none group-hover:scale-110 group-hover:blur-sm transition-all duration-300"
-      :style="{ backgroundImage: `url(${item.image})` }"
+      :style="{ backgroundImage: `url(${image.src(item.image, 828)})` }"
     >
       <div class="absolute inset-0 w-full h-full to-bg-black-10 bg-gradient-to-t from-black/80 via-black/50" />
     </div>

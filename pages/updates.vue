@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { newslist } = await useNewsList()
+const image = useImageOptimizer()
 
 function getThumbnail(item: Record<string, any> | undefined) {
   if (item) {
@@ -36,7 +37,9 @@ function getThumbnail(item: Record<string, any> | undefined) {
               v-if="getThumbnail(item.custom_attributes?.data)"
               class="absolute inset-0 rounded-lg opacity-100 object-cover w-full h-full"
               :alt="item.name"
-              :src="cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url)"
+              :src="image.src(cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url), 640)"
+              :srcset="image.srcset(cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url), [384, 640, 828])"
+              sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
               loading="lazy"
               decoding="async"
             >
@@ -55,8 +58,8 @@ function getThumbnail(item: Record<string, any> | undefined) {
             <Icon class="w-5 h-5" name="ph:calendar-blank-duotone" />
             {{ formatNewsDate(item.date_added) }}
             |
-            <NuxtLink :to="item.path" title="Read More">
-              Read More
+            <NuxtLink :to="item.path">
+              Read More<span class="sr-only"> about {{ item.name }}</span>
             </NuxtLink> <Icon class="w-5 h-5" name="mdi:chevron-double-right" />
           </p>
         </div>
