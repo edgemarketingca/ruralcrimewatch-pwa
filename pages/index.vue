@@ -215,6 +215,8 @@ watchEffect(() => {
    with a shadow lift; a click presses it in. */
 .home-carousel .carousel-toggle {
   position: absolute;
+  /* above the carousel (z-index 1), whose dots row covers this spot */
+  z-index: 2;
   right: 8px;
   bottom: 4px;
   display: inline-flex;
