@@ -119,8 +119,11 @@ export default defineNuxtConfig({
     size: '1.3rem',
   },
 
+  // Analytics (~190 KB) starts after the page has loaded, so it doesn't
+  // compete with page content on slow connections: plugins/gtag-after-load.client.ts
   gtag: {
     id: 'G-VPRLB74ECH',
+    initMode: 'manual',
   },
 
   loadingIndicator: {
