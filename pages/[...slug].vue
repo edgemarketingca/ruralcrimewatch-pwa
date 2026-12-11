@@ -28,7 +28,8 @@ const toc = computed(() => page.value?.body?.toc ?? { links: [] })
     <section class="grid grid-cols-12 gap-6">
       <div :key="page.id" :class="toc.links.length ? 'lg:col-span-10 col-span-12' : 'col-span-12'">
         <img class="w-full h-[30rem] object-cover rounded-lg mb-4 border border-neutral-400/20" :src="page.image" :alt="page.title">
-        <ContentRenderer :value="page" />
+        <!-- Same content styles as news articles (assets/css/cms-content.scss) -->
+        <ContentRenderer :value="page" class="cms-content cms-content--markdown" />
       </div>
       <nav v-if="toc.links.length" class="col-span-2 rounded-lg p-4 bg-white dark:bg-neutral-800 hidden lg:block">
         <div class="sticky top-24">
@@ -58,54 +59,13 @@ const toc = computed(() => page.value?.body?.toc ?? { links: [] })
 
 <style lang="scss">
 .content-page {
+  // Hub content (headings, text, lists, dividers) is styled by
+  // assets/css/cms-content.scss, shared with news articles. These rules only
+  // cover the table of contents beside it.
   .toc {
     h2, h3 {
       margin-bottom: 0;
       font-size: 14px;
-    }
-  }
-  h1 {
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin-bottom: 1rem;
-  }
-  h2 {
-    font-size: 2rem;
-    font-weight: 600;
-    margin-bottom: 1rem;
-  }
-  h3 {
-    font-size: 1.75rem;
-    font-weight: 500;
-    margin-bottom: 1rem;
-  }
-  h4 {
-    font-size: 1.5rem;
-    font-weight: 500;
-    margin-bottom: 1rem;
-  }
-  h5 {
-    font-size: 1.25rem;
-    font-weight: 500;
-    margin-bottom: 1rem;
-  }
-  h6 {
-    font-size: 1rem;
-    font-weight: 500;
-    margin-bottom: 1rem;
-  }
-  p + p {
-    margin-bottom: 1rem;
-  }
-  p {
-    font-size: 1rem;
-    font-weight: 400;
-  }
-  ul {
-    list-style: disc;
-    padding-left: 1rem;
-    li {
-      margin-bottom: 0.5rem;
     }
   }
   nav ul {

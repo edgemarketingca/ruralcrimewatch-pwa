@@ -20,6 +20,14 @@ export default defineNuxtConfig({
 
   modules: ['@nuxtjs/tailwindcss', '@nuxtjs/color-mode', '@nuxt/content', '@vueuse/nuxt', '@nuxt/icon', 'nuxt-gtag'],
 
+  // Website fonts (self-hosted; browsers only download them where used) and
+  // the content styles shared by news articles and hub pages.
+  css: [
+    '@fontsource-variable/inter',
+    '@fontsource/barlow-condensed/600.css',
+    '~/assets/css/cms-content.scss',
+  ],
+
   // Use Node's built-in SQLite (Node 22.5+, Vercel runs 24) instead of the
   // better-sqlite3 native add-on.
   content: {
