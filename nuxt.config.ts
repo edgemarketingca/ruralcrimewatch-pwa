@@ -28,6 +28,12 @@ export default defineNuxtConfig({
     '~/assets/css/cms-content.scss',
   ],
 
+  // In-page #links (hub "On this page" menus) glide to their section.
+  // plugins/reduced-motion.client.ts turns this off for reduced-motion users.
+  router: {
+    options: { scrollBehaviorType: 'smooth' },
+  },
+
   // Use Node's built-in SQLite (Node 22.5+, Vercel runs 24) instead of the
   // better-sqlite3 native add-on.
   content: {
