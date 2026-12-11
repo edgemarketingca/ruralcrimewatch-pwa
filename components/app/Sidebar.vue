@@ -12,6 +12,8 @@ const resize = computed(() => {
 })
 
 const { appMenus, featureMenus, externalMenus } = await useMenu()
+// The logo file is 400px wide; the sidebar shows it at most 110px wide.
+const image = useImageOptimizer()
 </script>
 
 <template>
@@ -29,7 +31,7 @@ const { appMenus, featureMenus, externalMenus } = await useMenu()
           {{ crime }}
         </span> -->
         <NuxtLink title="Alberta Provincial Rural Crime Watch Association" class="flex justify-center" to="/">
-          <img :width="collapsed ? 50 : resize ? 70 : 110" class="transition-all" src="/logo.png" alt="Logo">
+          <img :width="collapsed ? 50 : resize ? 70 : 110" class="transition-all" :src="image.src('/logo.png', 256, 80)" alt="Logo">
         </NuxtLink>
         <div class="border-t border-gray-400/30 my-4" />
         <AppNav class="space-y-2" :items="appMenus" :collapsed="collapsed" />
