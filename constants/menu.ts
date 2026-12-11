@@ -50,7 +50,7 @@ export const featureMenu: Menu[] = [
   {
     title: 'RCMP Boundary Map',
     metatitle: 'RCMP Boundary Map',
-    icon: 'ph:map-trifold-duotone',
+    icon: 'ph:map-pin-area-duotone',
     target: '_self',
     _path: '/boundary-map',
   },

@@ -7,6 +7,7 @@ const { data: crime } = await useAsyncData('crime', async () =>
     .map(page => ({ ...page, _path: page.path })))
 
 const { news } = await useNews()
+const image = useImageOptimizer()
 
 function getThumbnail(item: Record<string, any> | undefined) {
   if (item) {
@@ -91,7 +92,9 @@ watchEffect(() => {
                 v-if="loadedSlides.has(index) && getThumbnail(item.custom_attributes?.data)"
                 class="rounded-lg opacity-50 object-cover w-full h-full"
                 alt=""
-                :src="cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url)"
+                :src="image.src(cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url), 828)"
+                :srcset="image.srcset(cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url), [640, 828, 1080])"
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 :fetchpriority="index === 0 ? 'high' : 'auto'"
                 decoding="async"
               >
@@ -211,8 +214,24 @@ watchEffect(() => {
   transform: none;
   height: 40px;
   align-items: center;
-  /* keep the dots clear of the pause button */
-  padding: 0 44px;
+  /* keep the dots clear of the pause button (on the right) */
+  padding: 0 44px 0 8px;
+  gap: 0;
+}
+@media (min-width: 640px) {
+  .home-carousel .carousel__pagination {
+    padding: 0 44px;
+  }
+}
+
+/* Each dot looks the same (16 x 4) but has a 24 x 24 tap area, so dots are
+   easy to tap and don't crowd each other (touch target guidelines). */
+.home-carousel .carousel__pagination-button {
+  box-sizing: content-box;
+  width: 16px;
+  height: 4px;
+  padding: 10px 4px;
+  background-clip: content-box;
 }
 
 /* Pause / Play button: a 32px circle centred in the 40px dots row,

@@ -6,6 +6,7 @@
 const JAMIE_URL = 'https://www.levelupwithjamie.ca/'
 
 // Jamie artwork from the website's uploads, served through the app's cache.
+const image = useImageOptimizer()
 const jamieImage = cmsImageUrl('https://www.ruralcrimewatch.ab.ca/application/files/1917/5614/6202/Meet_Jamie.png')
 
 useSeoMeta({
@@ -45,7 +46,7 @@ const features = [
     <div class="jamie-page__inner">
       <!-- Intro and the way in -->
       <section class="jamie-hero">
-        <img class="jamie-hero__img" :src="jamieImage" alt="Jamie, the cartoon chat buddy" width="1080" height="1080">
+        <img class="jamie-hero__img" :src="image.src(jamieImage, 640)" :srcset="image.srcset(jamieImage, [256, 384, 640, 828])" sizes="(min-width: 768px) 22rem, 10rem" alt="Jamie, the cartoon chat buddy" width="1080" height="1080">
         <div class="jamie-hero__text">
           <p class="jamie-hero__eyebrow">
             For youth aged 11 to 17
