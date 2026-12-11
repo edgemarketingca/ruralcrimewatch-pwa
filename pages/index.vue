@@ -27,9 +27,10 @@ onMounted(() => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     playing.value = false
 })
-function onCarouselFocusOut(event: FocusEvent) {
-  const next = event.relatedTarget as Node | null
-  focusInside.value = !!next && (event.currentTarget as HTMLElement).contains(next)
+// Keyboard focus only: a mouse click on the play button also focuses it, and
+// that must not stop the slideshow it just started.
+function onCarouselFocusIn(event: FocusEvent) {
+  focusInside.value = (event.target as HTMLElement).matches(':focus-visible')
 }
 
 // Only the current slide and its neighbours load their image; a slide keeps
@@ -63,8 +64,8 @@ watchEffect(() => {
   <main class="home-grid grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 items-stretch text-white pb-10">
     <div
       class="home-carousel relative w-full md:col-span-2 lg:row-span-2 h-96 md:h-auto md:aspect-[16/10] lg:aspect-square"
-      @focusin="focusInside = true"
-      @focusout="onCarouselFocusOut"
+      @focusin="onCarouselFocusIn"
+      @focusout="focusInside = false"
     >
       <Carousel v-model="currentSlide" :autoplay="autoplay" :wrap-around="true" :pause-autoplay-on-hover="true" height="100%" class="w-full">
         <Slide v-for="(item, index) in news" :key="item.path" class="group w-full h-full rounded-lg relative">
