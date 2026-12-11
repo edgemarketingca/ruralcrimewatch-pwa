@@ -619,7 +619,7 @@ body.ios .q-hoverable:active .q-focus-helper {
 
 .vm-info-header {
   padding: 5px 5px 5px 10px;
-  background-color: lighten(#17314b, 12%);
+  background-color: #25507a; // #17314b lightened 12% (was lighten(), removed in Dart Sass 3)
   color: #fff;
 
   @media (min-width: 670px) {
@@ -671,12 +671,11 @@ body.ios .q-hoverable:active .q-focus-helper {
 
 .vm-info-content-data {
   padding: 10px;
+  font-size: 0.9rem;
 
   @media (min-width: 670px) {
     padding: 0.8rem 12%;
   }
-
-  font-size: 0.9rem;
 
   &.phone {
     display: none;

@@ -38,13 +38,15 @@ const { moreNews } = await useMoreNews(path)
 const title = computed(() => attributes.value.meta_title || article.value?.name)
 const description = computed(() => attributes.value.meta_description || summary.value?.description)
 const image = computed(() => attributes.value.thumbnail?.data?.url)
+const requestOrigin = useRequestURL().origin
 
 useSeoMeta({
   title,
   ogTitle: title,
   description,
   ogDescription: description,
-  ogImage: () => image.value || undefined,
+  // Full URL of the app's cached copy (see app.vue for why)
+  ogImage: () => image.value ? new URL(cmsImageUrl(image.value), requestOrigin).href : undefined,
   ogType: 'article',
 })
 </script>

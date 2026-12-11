@@ -5,12 +5,17 @@ import '@fortawesome/fontawesome-free/css/all.css'
 const { y } = useWindowScroll()
 const { collapsed } = useSidebar()
 
+// Share images must be full URLs. They come from the app's cached copy
+// (/cms-files/), because the website's bot check can block Facebook and
+// other link previews from fetching them on the website.
+const origin = useRequestURL().origin
+
 useSeoMeta({
   title: 'Alberta Rural Crime Watch | Rural Crime Prevention Alberta',
   ogTitle: 'Alberta Rural Crime Watch | Rural Crime Prevention Alberta',
   description: 'Alberta Rural Crime Watch partners with the RCMP to help reduce crime in rural Alberta communities and build safer neighbourhoods.',
   ogDescription: 'Alberta Rural Crime Watch partners with the RCMP to help reduce crime in rural Alberta communities and build safer neighbourhoods.',
-  ogImage: 'https://www.ruralcrimewatch.ab.ca/application/files/9717/0674/2451/crimewatch-socialshare.jpg',
+  ogImage: `${origin}${cmsImageUrl('https://www.ruralcrimewatch.ab.ca/application/files/9717/0674/2451/crimewatch-socialshare.jpg')}`,
   twitterCard: 'summary_large_image',
   robots: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1',
 })
