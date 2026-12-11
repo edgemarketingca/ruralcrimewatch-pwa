@@ -16,6 +16,31 @@ export const menu: Menu[] = [
     _path: '/updates',
   },
   {
+    title: 'Online Crime Reporting',
+    metatitle: 'Online Crime Reporting',
+    icon: 'ph:cursor-click-duotone',
+    target: '_blank',
+    _path: 'https://ocre-sielc.rcmp-grc.gc.ca/alberta',
+  },
+  {
+    title: 'Join Our Newsletter',
+    metatitle: 'Join Our Newsletter',
+    icon: 'ph:envelope-simple-duotone',
+    target: '_blank',
+    _path: 'https://www.ruralcrimewatch.ab.ca/join-our-newsletter',
+  },
+]
+
+// Sidebar "Feature Resources" section, between the pages and External Resources.
+export const featureMenu: Menu[] = [
+  {
+    title: 'Ask Jamie',
+    metatitle: 'Ask Jamie',
+    icon: 'ph:chats-circle-duotone',
+    target: '_self',
+    _path: '/jamie',
+  },
+  {
     title: 'RCMP Crime Map',
     metatitle: 'RCMP Crime Map',
     icon: 'ph:map-trifold-duotone',
@@ -28,27 +53,6 @@ export const menu: Menu[] = [
     icon: 'ph:map-trifold-duotone',
     target: '_self',
     _path: '/boundary-map',
-  },
-  {
-    title: 'Online Crime Reporting',
-    metatitle: 'Online Crime Reporting',
-    icon: 'ph:cursor-click-duotone',
-    target: '_blank',
-    _path: 'https://ocre-sielc.rcmp-grc.gc.ca/alberta',
-  },
-  {
-    title: 'Level Up with Jamie',
-    metatitle: 'Level Up with Jamie',
-    icon: 'ph:chats-circle-duotone',
-    target: '_blank',
-    _path: 'https://www.levelupwithjamie.ca',
-  },
-  {
-    title: 'Join Our Newsletter',
-    metatitle: 'Join Our Newsletter',
-    icon: 'ph:envelope-simple-duotone',
-    target: '_blank',
-    _path: 'https://www.ruralcrimewatch.ab.ca/join-our-newsletter',
   },
 ]
 
@@ -73,6 +77,13 @@ export const mobileMenu: Menu[] = [
     icon: 'ph:map-trifold-duotone',
     target: '_self',
     _path: '/map',
+  },
+  {
+    title: '', // 'Ask Jamie',
+    metatitle: 'Ask Jamie',
+    icon: 'ph:chats-circle-duotone',
+    target: '_self',
+    _path: '/jamie',
   },
 
   /*
