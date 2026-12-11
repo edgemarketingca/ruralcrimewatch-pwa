@@ -61,7 +61,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
       <div />
     </div>
     <section class="grid grid-cols-12 gap-6">
-      <div :key="page.id" :class="toc.links.length ? 'col-span-12 lg:col-span-9 xl:col-span-10' : 'col-span-12'">
+      <div :key="page.id" :class="toc.links.length ? 'col-span-12 lg:col-span-9' : 'col-span-12'">
         <img class="w-full h-[30rem] object-cover rounded-lg mb-4 border border-neutral-400/20" :src="page.image" :alt="page.title">
         <!-- Below 1024px the side contents list is hidden, so offer it as a menu -->
         <details v-if="toc.links.length" ref="mobileToc" class="mobile-toc lg:hidden mb-4 rounded-lg bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700">
@@ -84,7 +84,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
         <ContentRenderer :value="page" class="cms-content cms-content--markdown" :class="{ 'cms-content--resources': isHub }" />
       </div>
       <!-- Desktop contents: sticks below the title bar; the section being read is highlighted -->
-      <nav v-if="toc.links.length" aria-label="On this page" class="hub-toc hidden lg:block lg:col-span-3 xl:col-span-2">
+      <nav v-if="toc.links.length" aria-label="On this page" class="hub-toc hidden lg:block lg:col-span-3">
         <div class="hub-toc__panel">
           <p class="hub-toc__title">
             <Icon class="w-4 h-4" name="ph:list-bullets-bold" />
