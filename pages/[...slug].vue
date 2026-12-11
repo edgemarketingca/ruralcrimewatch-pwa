@@ -10,6 +10,16 @@ if (!page.value)
   throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true })
 
 const toc = computed(() => page.value?.body?.toc ?? { links: [] })
+
+// Hub resource lists (Fraud, Safety, Youth) show as cards; see cms-content.scss.
+const isHub = computed(() => route.path.startsWith('/crime/'))
+
+// Mobile "On this page": close the menu once a section is picked.
+const mobileToc = ref<HTMLDetailsElement>()
+function closeMobileToc() {
+  if (mobileToc.value)
+    mobileToc.value.open = false
+}
 </script>
 
 <template>
@@ -28,8 +38,25 @@ const toc = computed(() => page.value?.body?.toc ?? { links: [] })
     <section class="grid grid-cols-12 gap-6">
       <div :key="page.id" :class="toc.links.length ? 'lg:col-span-10 col-span-12' : 'col-span-12'">
         <img class="w-full h-[30rem] object-cover rounded-lg mb-4 border border-neutral-400/20" :src="page.image" :alt="page.title">
+        <!-- Below 1024px the side contents list is hidden, so offer it as a menu -->
+        <details v-if="toc.links.length" ref="mobileToc" class="mobile-toc lg:hidden mb-4 rounded-lg bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-700">
+          <summary class="flex items-center justify-between gap-2 p-4 font-bold cursor-pointer select-none">
+            <span class="flex items-center gap-2">
+              <Icon class="w-5 h-5" name="ph:list-bullets-bold" />
+              On this page
+            </span>
+            <Icon class="mobile-toc__chevron w-5 h-5" name="ph:caret-down-bold" />
+          </summary>
+          <ul class="px-2 pb-2">
+            <li v-for="item in toc.links" :key="item.id">
+              <NuxtLink :to="`#${item.id}`" class="block rounded-md px-3 py-2.5 hover:bg-primary hover:text-black transition" @click="closeMobileToc">
+                {{ item.text }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </details>
         <!-- Same content styles as news articles (assets/css/cms-content.scss) -->
-        <ContentRenderer :value="page" class="cms-content cms-content--markdown" />
+        <ContentRenderer :value="page" class="cms-content cms-content--markdown" :class="{ 'cms-content--resources': isHub }" />
       </div>
       <nav v-if="toc.links.length" class="col-span-2 rounded-lg p-4 bg-white dark:bg-neutral-800 hidden lg:block">
         <div class="sticky top-24">
@@ -67,6 +94,30 @@ const toc = computed(() => page.value?.body?.toc ?? { links: [] })
       margin-bottom: 0;
       font-size: 14px;
     }
+  }
+  .mobile-toc {
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary {
+      list-style: none;
+    }
+    .mobile-toc__chevron {
+      transition: transform 0.2s;
+    }
+    &[open] .mobile-toc__chevron {
+      transform: rotate(180deg);
+    }
+    summary:hover {
+      color: #a16207;
+    }
+    ul {
+      list-style: none;
+      margin: 0;
+    }
+  }
+  .dark & .mobile-toc summary:hover {
+    color: #facc15;
   }
   nav ul {
     list-style: none;
