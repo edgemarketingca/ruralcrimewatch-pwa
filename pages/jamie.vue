@@ -83,7 +83,10 @@ const features = [
               <a href="tel:988"><Icon class="w-5 h-5" name="ph:phone-fill" /> Call or text 9&#8209;8&#8209;8</a>
             </li>
             <li>
-              <a href="tel:+18006686868"><Icon class="w-5 h-5" name="ph:phone-fill" /> Kids Help Phone 1&#8209;800&#8209;668&#8209;6868</a>
+              <a href="tel:+18006686868"><Icon class="w-5 h-5 shrink-0" name="ph:phone-fill" />
+                <!-- Two lines on phones, so the icon sits next to the text -->
+                <span class="jamie-call__label"><span>Kids Help Phone</span> <span>1&#8209;800&#8209;668&#8209;6868</span></span>
+              </a>
             </li>
           </ul>
         </div>
@@ -335,6 +338,12 @@ $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, 
       white-space: normal;
       text-align: center;
     }
+  }
+  .jamie-call__label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.3;
   }
 }
 .jamie-section h2 {
