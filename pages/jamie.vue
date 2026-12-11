@@ -58,7 +58,7 @@ const features = [
           <a :href="JAMIE_URL" target="_blank" rel="noopener" class="jamie-cta">
             <Icon class="w-6 h-6" name="ph:chat-circle-dots-fill" />
             Start chatting with Jamie
-            <Icon class="w-5 h-5" name="ph:arrow-up-right-bold" />
+            <Icon class="jamie-cta__arrow w-5 h-5" name="ph:arrow-up-right-bold" />
             <span class="sr-only">(opens levelupwithjamie.ca in a new tab)</span>
           </a>
           <p class="jamie-hero__note">
@@ -239,6 +239,10 @@ $heading-font: 'Barlow Condensed', 'BarlowCondensed', ui-sans-serif, system-ui, 
     width: 100%;
     padding: 0.9rem 1rem;
     font-size: 1rem;
+    white-space: nowrap;
+  }
+  .jamie-cta__arrow {
+    display: none;
   }
 }
 .jamie-hero__note {
