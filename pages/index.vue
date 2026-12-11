@@ -16,6 +16,34 @@ function getThumbnail(item: Record<string, any> | undefined) {
     }
   }
 }
+
+// Slideshow: a visible pause button (moving content needs one for
+// accessibility), and no autoplay while a keyboard user is inside it or for
+// people who ask their device for reduced motion.
+const playing = ref(true)
+const focusInside = ref(false)
+const autoplay = computed(() => (playing.value && !focusInside.value ? 8000 : 0))
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    playing.value = false
+})
+function onCarouselFocusOut(event: FocusEvent) {
+  const next = event.relatedTarget as Node | null
+  focusInside.value = !!next && (event.currentTarget as HTMLElement).contains(next)
+}
+
+// Only the current slide and its neighbours load their image; a slide keeps
+// its image once loaded. Saves downloading every thumbnail on page load.
+const currentSlide = ref(0)
+const loadedSlides = ref(new Set<number>())
+watchEffect(() => {
+  const count = news.value?.length ?? 0
+  if (!count)
+    return
+  const i = currentSlide.value
+  for (const n of [i, (i + 1) % count, (i - 1 + count) % count])
+    loadedSlides.value.add(n)
+})
 </script>
 
 <template>
@@ -33,9 +61,13 @@ function getThumbnail(item: Record<string, any> | undefined) {
       Phone: one column.
     -->
   <main class="home-grid grid lg:grid-cols-3 md:grid-cols-2 grid-cols-1 gap-6 items-stretch text-white pb-10">
-    <div class="home-carousel w-full md:col-span-2 lg:row-span-2 h-96 md:h-auto md:aspect-[16/10] lg:aspect-square">
-      <Carousel :autoplay="8000" :wrap-around="true" :pause-autoplay-on-hover="true" height="100%" class="w-full">
-        <Slide v-for="item in news" :key="item.path" class="group w-full h-full rounded-lg relative">
+    <div
+      class="home-carousel relative w-full md:col-span-2 lg:row-span-2 h-96 md:h-auto md:aspect-[16/10] lg:aspect-square"
+      @focusin="focusInside = true"
+      @focusout="onCarouselFocusOut"
+    >
+      <Carousel v-model="currentSlide" :autoplay="autoplay" :wrap-around="true" :pause-autoplay-on-hover="true" height="100%" class="w-full">
+        <Slide v-for="(item, index) in news" :key="item.path" class="group w-full h-full rounded-lg relative">
           <!-- The card is inset 8px (mx-2) from the slide edge; text padding below
              is measured from the slide, so subtract 8px for the card edge. -->
           <NuxtLink :to="item.path" class="flex h-full w-full items-center justify-center">
@@ -49,10 +81,12 @@ function getThumbnail(item: Record<string, any> | undefined) {
             :src="item.thumbnail"
           > -->
               <img
-                v-if="getThumbnail(item.custom_attributes?.data)"
+                v-if="loadedSlides.has(index) && getThumbnail(item.custom_attributes?.data)"
                 class="rounded-lg opacity-50 object-cover w-full h-full"
-                :alt="item.name"
+                alt=""
                 :src="cmsImageUrl(getThumbnail(item.custom_attributes.data)?.url)"
+                :fetchpriority="index === 0 ? 'high' : 'auto'"
+                decoding="async"
               >
               <div class="absolute inset-0 w-full h-full to-bg-black-10 bg-gradient-to-t from-black/80 via-black/50" />
             </div>
@@ -93,6 +127,16 @@ function getThumbnail(item: Record<string, any> | undefined) {
           <Pagination />
         </template>
       </Carousel>
+      <!-- Sits at the right end of the pagination dots row -->
+      <button
+        type="button"
+        class="carousel-toggle"
+        :aria-label="playing ? 'Pause slideshow' : 'Play slideshow'"
+        :title="playing ? 'Pause slideshow' : 'Play slideshow'"
+        @click="playing = !playing"
+      >
+        <Icon class="w-4 h-4" :name="playing ? 'ph:pause-fill' : 'ph:play-fill'" />
+      </button>
     </div>
     <AppCard
       :item="{
@@ -157,7 +201,43 @@ function getThumbnail(item: Record<string, any> | undefined) {
 .home-carousel .carousel__pagination {
   position: static;
   transform: none;
-  padding: 10px 0;
+  height: 40px;
+  align-items: center;
+  /* keep the dots clear of the pause button on narrow screens */
+  padding: 0 44px;
+}
+
+/* Pause / play button, centred in the 40px dots row, right-aligned with the
+   slide card. Same look as the header icon buttons. */
+.home-carousel .carousel-toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9999px;
+  color: #404040;
+  background-color: #e5e5e5;
+  transition: background-color 0.15s, color 0.15s;
+}
+.home-carousel .carousel-toggle:hover {
+  background-color: #facc15;
+  color: #000;
+}
+.home-carousel .carousel-toggle:focus-visible {
+  outline: 2px solid #facc15;
+  outline-offset: 2px;
+}
+.dark .home-carousel .carousel-toggle {
+  color: #fff;
+  background-color: #404040;
+}
+.dark .home-carousel .carousel-toggle:hover {
+  background-color: #facc15;
+  color: #000;
 }
 
 /* Carousel colours (vue3-carousel 0.19 CSS variables). */
