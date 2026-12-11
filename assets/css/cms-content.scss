@@ -324,6 +324,24 @@ html .content-page .cms-content {
   }
 }
 
+// Markdown pages (hubs) have no <hr> between sections like the CMS articles
+// do: draw the same centred dotted divider above each section heading, and
+// drop the `:br` spacer lines the markdown uses between sections.
+html .content-page .cms-content--markdown {
+  > br {
+    display: none;
+  }
+
+  > h2::before {
+    content: '';
+    display: block;
+    max-width: 60%;
+    margin: 0 auto 55px auto;
+    padding-top: 55px;
+    border-bottom: 1px dotted #bbb;
+  }
+}
+
 // Dark theme: same layout, dark surfaces.
 .dark .content-page .cms-content {
   blockquote {
@@ -348,4 +366,8 @@ html .content-page .cms-content {
     color: #fff;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.6);
   }
+}
+
+.dark .content-page .cms-content--markdown > h2::before {
+  border-bottom-color: rgb(115 115 115);
 }

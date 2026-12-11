@@ -29,7 +29,7 @@ const toc = computed(() => page.value?.body?.toc ?? { links: [] })
       <div :key="page.id" :class="toc.links.length ? 'lg:col-span-10 col-span-12' : 'col-span-12'">
         <img class="w-full h-[30rem] object-cover rounded-lg mb-4 border border-neutral-400/20" :src="page.image" :alt="page.title">
         <!-- Same content styles as news articles (assets/css/cms-content.scss) -->
-        <ContentRenderer :value="page" class="cms-content" />
+        <ContentRenderer :value="page" class="cms-content cms-content--markdown" />
       </div>
       <nav v-if="toc.links.length" class="col-span-2 rounded-lg p-4 bg-white dark:bg-neutral-800 hidden lg:block">
         <div class="sticky top-24">
