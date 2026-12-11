@@ -24,7 +24,8 @@ function closeMobileToc() {
 
 <template>
   <main v-if="page" class="content-page text-black dark:text-white">
-    <div class="sticky top-4 flex justify-between items-center bg-primary p-2 rounded-lg mb-6">
+    <!-- z-40: page content (resource cards) scrolls behind the title bar -->
+    <div class="sticky top-4 z-40 flex justify-between items-center bg-primary p-2 rounded-lg mb-6">
       <NuxtLink title="Home" class="p-2" to="/">
         <Icon class="w-5 h-5 text-black" name="ph:arrow-left" />
       </NuxtLink>
