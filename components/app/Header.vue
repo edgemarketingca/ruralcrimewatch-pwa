@@ -3,13 +3,15 @@ import { socials } from '~/constants'
 
 const { appMenus, featureMenus, externalMenus } = await useMenu()
 const open = ref(false)
+// The logo file is 400px wide; the header shows it about 72px wide.
+const image = useImageOptimizer()
 </script>
 
 <template>
   <nav class="sm:hidden fixed z-50 bg-black/40 backdrop-blur-lg border-b border-gray-400/20 top-0 right-0 left-0 px-4 py-2">
     <div class="flex justify-between items-center">
       <NuxtLink title="Alberta Provincial Rural Crime Watch Association" class="flex justify-center" to="/">
-        <img class="h-14" src="/logo.png" alt="Logo">
+        <img class="h-14 w-auto" :src="image.src('/logo.png', 256, 80)" width="400" height="312" alt="Logo">
       </NuxtLink>
       <div class="flex items-center gap-1">
         <NuxtLink
