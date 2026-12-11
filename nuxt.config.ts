@@ -34,6 +34,13 @@ export default defineNuxtConfig({
     options: { scrollBehaviorType: 'smooth' },
   },
 
+  // Old draft pages, removed; bookmarks and search results still land somewhere useful.
+  routeRules: {
+    '/safety': { redirect: { to: '/crime/safety-hub', statusCode: 301 } },
+    '/social-services': { redirect: { to: 'https://ab.211.ca/', statusCode: 301 } },
+    '/crime-reporting': { redirect: { to: 'https://ocre-sielc.rcmp-grc.gc.ca/alberta', statusCode: 301 } },
+  },
+
   // Use Node's built-in SQLite (Node 22.5+, Vercel runs 24) instead of the
   // better-sqlite3 native add-on.
   content: {
