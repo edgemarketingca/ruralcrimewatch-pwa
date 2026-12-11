@@ -57,10 +57,10 @@ function getThumbnail(item: Record<string, any> | undefined) {
               <div class="absolute inset-0 w-full h-full to-bg-black-10 bg-gradient-to-t from-black/80 via-black/50" />
             </div>
             <!-- Same column on every slide: centred, at most 42rem wide, with fixed
-             side padding (32px from the card edge on phones, 40px on larger
-             screens, clear of the arrows) and room at the bottom for the
-             date / Read More row. -->
-            <div class="w-full max-w-2xl px-10 sm:px-12 pt-6 pb-16 flex flex-col gap-4">
+             side padding (40px from the card edge on phones, 48px on larger
+             screens, about 10px clear of the arrows) and room at the bottom
+             for the date / Read More row. -->
+            <div class="w-full max-w-2xl px-12 sm:px-14 pt-6 pb-16 flex flex-col gap-4">
               <h2 class="line-clamp-3 font-sans leading-[1.5] tracking-normal text-white antialiased font-bold drop-shadow-lg text-2xl">
                 {{ item.name }}
               </h2>
