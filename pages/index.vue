@@ -195,15 +195,27 @@ onMounted(() => {
     <!-- Ask Jamie and Find Your Chapter: a full-width row split 50/50
          (stacked on phones), above the hub tiles. -->
     <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-6">
-      <AppCard
-        :item="{
-          _path: '/jamie',
-          title: 'Ask Jamie',
-          description: 'A friendly AI chat buddy for youth aged 11 to 17. Ask about bullying, online safety, mental health and more.',
-          image: jamieImage,
-          imagePosition: 'center 22%',
-        }"
-      />
+      <!-- Jamie's artwork is a square portrait, so it sits whole beside the
+           text on Jamie's purple instead of being cropped as a background. -->
+      <NuxtLink to="/jamie" class="jamie-tile group relative flex w-full h-full min-h-72 flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 overflow-hidden rounded-xl p-6 text-center sm:text-left hover:border border-primary">
+        <img
+          class="h-32 w-32 sm:h-44 sm:w-44 shrink-0 rounded-xl object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
+          :src="image.src(jamieImage, 384)"
+          alt=""
+          width="384"
+          height="384"
+          loading="lazy"
+          decoding="async"
+        >
+        <div class="max-w-xs">
+          <h2 class="mb-2 block font-sans leading-[1.5] tracking-normal text-white antialiased font-bold drop-shadow-lg text-2xl">
+            Ask Jamie
+          </h2>
+          <p class="text-xs text-gray-100 drop-shadow-lg">
+            A friendly AI chat buddy for youth aged 11 to 17. Ask about bullying, online safety, mental health and more.
+          </p>
+        </div>
+      </NuxtLink>
       <AppCard
         :item="{
           _path: '/find-your-chapter',
@@ -219,6 +231,11 @@ onMounted(() => {
 </template>
 
 <style>
+/* Ask Jamie tile: the same purple as the Ask Jamie page */
+.jamie-tile {
+  background: linear-gradient(135deg, #312e81 0%, #6d28d9 55%, #a855f7 100%);
+}
+
 /* .carousel__item {
   min-height: 200px;
   width: 100%;
