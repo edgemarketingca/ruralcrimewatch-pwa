@@ -53,7 +53,7 @@ const status = computed(() => {
   if (loading.value)
     return 'Loading posts…'
   if (query.value)
-    return `${total.value} ${total.value === 1 ? 'post matches' : 'posts match'} “${query.value}”`
+    return `${total.value || 'No'} ${total.value === 1 ? 'post matches' : 'posts match'} “${query.value}”`
   return `Showing ${visible.value.length} of ${total.value} posts`
 })
 
