@@ -136,7 +136,7 @@ onMounted(() => {
               </p>
               <p class="absolute left-8 bottom-6 text-xs flex items-center gap-1 justify-center">
                 <Icon class="w-5 h-5" name="ph:calendar-blank-duotone" />
-                {{ formatNewsDate(item.date_added) }}
+                {{ formatNewsDate(item.date_published) }}
               </p>
               <p class="absolute right-8 bottom-6 text-xs flex items-center gap-1 justify-right">
                 <!-- Not a link: the whole slide already links to the article, and

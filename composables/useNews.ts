@@ -2,26 +2,35 @@
 // with no offset ("2026-12-11 08:00:00"). Read it in that zone, using the
 // offset on the page's last-updated date, so a post appears in the app at the
 // same moment as on the website.
-function isPublished(page: any, now = new Date()) {
-  const publishAt = parseCmsServerTime(
+function publishDate(page: any) {
+  return parseCmsServerTime(
     page?.version?.data?.date_public,
     page?.date_last_updated ?? page?.date_added,
   )
-  return Boolean(publishAt) && publishAt! < now
 }
 
 function isNewsArticle(page: any) {
   return Boolean(page?.path?.includes('/news/articles/'))
 }
 
+// Published news articles, most recently published first, like the website.
+// The CMS sends pages by last-updated date, so editing an old post would
+// otherwise move it to the top. date_published is the date to show readers:
+// date_added is only when the page was created, often days before it went out.
+function publishedNews(data: any[] | null | undefined, now = new Date()) {
+  return (data ?? [])
+    .filter(isNewsArticle)
+    .map(page => ({ page, published: publishDate(page) }))
+    .filter(({ published }) => published && published < now)
+    .sort((a, b) => b.published!.getTime() - a.published!.getTime())
+    .map(({ page, published }) => ({ ...page, date_published: published!.toISOString() }))
+}
+
 export async function useNews() {
   const now = new Date()
   const { data: news, pending, error } = await useFetch('/api/pages', {
     method: 'POST',
-    // transform: (data) => data.filter((page: any) => page.path.includes('/news/articles/')).slice(0,10)
-    transform: (data) => {
-      return data.filter((page: any) => isNewsArticle(page) && isPublished(page, now)).slice(0, 10)
-    },
+    transform: (data: any[]) => publishedNews(data, now).slice(0, 10),
   })
 
   // const { data: news, pending, error } = await useFetch('https://www.ruralcrimewatch.ab.ca/rss/bulletinboard', {
@@ -57,10 +66,7 @@ export async function useNewsList() {
   const now = new Date()
   const { data: newslist, pendinglist, errorlist } = await useFetch('/api/pages', {
     method: 'POST',
-    // transform: (data) => data.filter((page: any) => page.path.includes('/news/articles/')).slice(0,30)
-    transform: (data) => {
-      return data.filter((page: any) => isNewsArticle(page) && isPublished(page, now)).slice(0, 30)
-    },
+    transform: (data: any[]) => publishedNews(data, now).slice(0, 30),
   })
 
   return {
@@ -81,13 +87,13 @@ export async function useMoreNews(path: string, count = 3) {
   const { data: moreNews } = await useFetch('/api/pages', {
     method: 'POST',
     key: `news-more:${path}`,
-    transform: (data: any[]) => (data ?? [])
-      .filter((page: any) => isNewsArticle(page) && isPublished(page, now) && page.path !== path)
+    transform: (data: any[]) => publishedNews(data, now)
+      .filter((page: any) => page.path !== path)
       .slice(0, count)
       .map((page: any) => ({
         path: page.path as string,
         name: page.name as string,
-        date: page.date_added as string,
+        date: page.date_published as string,
         thumbnail: (page.custom_attributes?.data ?? [])
           .find((attribute: any) => attribute.handle === 'thumbnail')?.value?.data?.url as string | undefined,
       })),
@@ -100,9 +106,7 @@ export async function useNewsArticleSummary(path: string) {
   const { data: summary } = await useFetch('/api/pages', {
     method: 'POST',
     key: `news-article-summary:${path}`,
-    transform: (data: any[]) => data?.find((page: any) =>
-      page.path === path && isNewsArticle(page) && isPublished(page),
-    ) ?? null,
+    transform: (data: any[]) => publishedNews(data).find((page: any) => page.path === path) ?? null,
   })
 
   return {

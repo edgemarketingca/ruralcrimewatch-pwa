@@ -56,7 +56,7 @@ function getThumbnail(item: Record<string, any> | undefined) {
           </p>
           <p class="flex items-center gap-1">
             <Icon class="w-5 h-5" name="ph:calendar-blank-duotone" />
-            {{ formatNewsDate(item.date_added) }}
+            {{ formatNewsDate(item.date_published) }}
             |
             <NuxtLink :to="item.path">
               Read More<span class="sr-only"> about {{ item.name }}</span>
