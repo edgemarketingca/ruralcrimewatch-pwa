@@ -30,6 +30,14 @@ export default defineNuxtConfig({
     '~/assets/css/cms-content.scss',
   ],
 
+  // <arcgis-embedded-map> (pages/find-your-chapter.vue) is Esri's web
+  // component, not a Vue component.
+  vue: {
+    compilerOptions: {
+      isCustomElement: tag => tag.startsWith('arcgis-'),
+    },
+  },
+
   // In-page #links (hub "On this page" menus) glide to their section.
   // plugins/reduced-motion.client.ts turns this off for reduced-motion users.
   router: {
