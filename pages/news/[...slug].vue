@@ -16,8 +16,8 @@ const attributes = computed<Record<string, any>>(() => Object.fromEntries(
 ))
 
 // The day in Alberta (UTC-6), formatted the same way as the news cards.
-const publishedLabel = computed(() => formatNewsDate(summary.value?.date_added))
-const publishedIso = computed(() => albertaDateIso(summary.value?.date_added))
+const publishedLabel = computed(() => formatNewsDate(summary.value?.date_published))
+const publishedIso = computed(() => albertaDateIso(summary.value?.date_published))
 
 const bodyHtml = computed(() => linkPhoneNumbers(article.value?.htmlContent))
 
