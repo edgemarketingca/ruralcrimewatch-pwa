@@ -197,10 +197,11 @@ onMounted(() => {
          than the carousel's (min 14rem; 15rem rows on desktop, see below). -->
     <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-6">
       <!-- Jamie's artwork is a square portrait, so it sits whole beside the
-           text on Jamie's purple instead of being cropped as a background. -->
-      <NuxtLink to="/jamie" class="jamie-tile group relative flex w-full h-full min-h-56 flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 overflow-hidden rounded-xl p-6 text-center sm:text-left hover:border border-primary">
+           text on Jamie's purple instead of being cropped as a background.
+           (Above the text until the tile is wide enough, at 1280px.) -->
+      <NuxtLink to="/jamie" class="jamie-tile group relative flex w-full h-full min-h-56 flex-col xl:flex-row items-center justify-center gap-3 xl:gap-6 overflow-hidden rounded-xl p-6 text-center xl:text-left hover:border border-primary">
         <img
-          class="h-28 w-28 sm:h-40 sm:w-40 shrink-0 rounded-xl object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
+          class="h-24 w-24 xl:h-40 xl:w-40 shrink-0 rounded-xl object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
           :src="image.src(jamieImage, 384)"
           alt=""
           width="384"
