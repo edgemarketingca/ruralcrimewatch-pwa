@@ -62,18 +62,51 @@ export async function useNews() {
   }
 }
 
+export interface NewsItem {
+  path: string
+  name: string
+  description: string
+  date: string
+  thumbnail?: string
+}
+
+// Just what a news card shows; the CMS sends far more for each page.
+function toNewsItem(page: any): NewsItem {
+  return {
+    path: page.path,
+    name: page.name,
+    description: page.description,
+    date: page.date_published,
+    thumbnail: (page.custom_attributes?.data ?? [])
+      .find((attribute: any) => attribute.handle === 'thumbnail')?.value?.data?.url,
+  }
+}
+
+export const NEWS_PAGE_SIZE = 30
+
+// The News page: the latest posts and how many there are in all. The older
+// ones are only fetched (loadAll) when a reader asks for more or searches.
 export async function useNewsList() {
   const now = new Date()
-  const { data: newslist, pendinglist, errorlist } = await useFetch('/api/pages', {
+  const all = useState<NewsItem[] | null>('news-all', () => null)
+
+  async function loadAll() {
+    if (!all.value) {
+      const pages = await $fetch<any[]>('/api/pages', { method: 'POST' })
+      all.value = publishedNews(pages).map(toNewsItem)
+    }
+  }
+
+  const { data: latest } = await useFetch('/api/pages', {
     method: 'POST',
-    transform: (data: any[]) => publishedNews(data, now).slice(0, 30),
+    key: 'news-latest',
+    transform: (data: any[]) => {
+      const news = publishedNews(data, now)
+      return { total: news.length, items: news.slice(0, NEWS_PAGE_SIZE).map(toNewsItem) }
+    },
   })
 
-  return {
-    newslist,
-    errorlist,
-    pendinglist,
-  }
+  return { latest, all, loadAll }
 }
 
 // Finds a published news article by its path in the full page list (not the
@@ -90,13 +123,7 @@ export async function useMoreNews(path: string, count = 3) {
     transform: (data: any[]) => publishedNews(data, now)
       .filter((page: any) => page.path !== path)
       .slice(0, count)
-      .map((page: any) => ({
-        path: page.path as string,
-        name: page.name as string,
-        date: page.date_published as string,
-        thumbnail: (page.custom_attributes?.data ?? [])
-          .find((attribute: any) => attribute.handle === 'thumbnail')?.value?.data?.url as string | undefined,
-      })),
+      .map(toNewsItem),
   })
 
   return { moreNews }
