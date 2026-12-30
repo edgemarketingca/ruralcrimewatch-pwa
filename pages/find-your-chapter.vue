@@ -9,6 +9,9 @@
 // tells Vue that arcgis-* tags are not Vue components). The older
 // arcgis.com/apps/Embed iframe was tried first: it drew the map but chapter
 // markers could not be selected.
+//
+// No legend button: the map stores its zones as KML and its chapters as a
+// sketch layer, and neither gives the legend anything to list.
 const MAP_ID = '2105fb6c9ea44c9fb594f83b4a8cd88c'
 
 useHead({
@@ -42,7 +45,6 @@ const theme = computed(() => colorMode.value === 'dark' ? 'dark' : 'light')
         :theme="theme"
         center="-114.7157,54.888"
         scale="9244649"
-        legend-enabled
         scroll-enabled
         style="display: block; width: 100%; height: 100%;"
       />
