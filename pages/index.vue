@@ -7,6 +7,9 @@ const { data: crime } = await useAsyncData('crime', async () =>
     .map(page => ({ ...page, _path: page.path })))
 
 const { news } = await useNews()
+
+// Jamie artwork from the website's uploads, served through the app's cache.
+const jamieImage = cmsImageUrl('https://www.ruralcrimewatch.ab.ca/application/files/1917/5614/6202/Meet_Jamie.png')
 const image = useImageOptimizer()
 
 function getThumbnail(item: Record<string, any> | undefined) {
@@ -189,6 +192,27 @@ onMounted(() => {
         image: '/help-banner.webp',
       }"
     />
+    <!-- Ask Jamie and Find Your Chapter: a full-width row split 50/50
+         (stacked on phones), above the hub tiles. -->
+    <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-6">
+      <AppCard
+        :item="{
+          _path: '/jamie',
+          title: 'Ask Jamie',
+          description: 'A friendly AI chat buddy for youth aged 11 to 17. Ask about bullying, online safety, mental health and more.',
+          image: jamieImage,
+          imagePosition: 'center 22%',
+        }"
+      />
+      <AppCard
+        :item="{
+          _path: '/find-your-chapter',
+          title: 'Find Your Chapter',
+          description: 'See the Rural Crime Watch chapters and zones across Alberta, with contact details for each chapter.',
+          image: '/association-banner.webp',
+        }"
+      />
+    </div>
     <!-- Fraud, Safety and Youth Hub; on tablets the last one spans the full row -->
     <AppCard v-for="item of crime" :key="item._path" :item="item" class="md:last:col-span-2 lg:last:col-span-1" />
   </main>
