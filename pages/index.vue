@@ -7,6 +7,9 @@ const { data: crime } = await useAsyncData('crime', async () =>
     .map(page => ({ ...page, _path: page.path })))
 
 const { news } = await useNews()
+
+// Jamie artwork from the website's uploads, served through the app's cache.
+const jamieImage = cmsImageUrl('https://www.ruralcrimewatch.ab.ca/application/files/1917/5614/6202/Meet_Jamie.png')
 const image = useImageOptimizer()
 
 function getThumbnail(item: Record<string, any> | undefined) {
@@ -189,12 +192,53 @@ onMounted(() => {
         image: '/help-banner.webp',
       }"
     />
+    <!-- Ask Jamie and Find Your Chapter: a full-width row split 50/50
+         (stacked on phones), above the hub tiles. These two rows are shorter
+         than the carousel's (min 14rem; 15rem rows on desktop, see below). -->
+    <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-6">
+      <!-- Jamie's artwork is a square portrait, so it sits whole beside the
+           text on Jamie's purple instead of being cropped as a background.
+           (Above the text until the tile is wide enough, at 1280px.) -->
+      <NuxtLink to="/jamie" class="jamie-tile group relative flex w-full h-full min-h-56 flex-col xl:flex-row items-center justify-center gap-3 xl:gap-6 overflow-hidden rounded-xl p-6 text-center xl:text-left hover:border border-primary">
+        <img
+          class="h-24 w-24 xl:h-40 xl:w-40 shrink-0 rounded-xl object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
+          :src="image.src(jamieImage, 384)"
+          alt=""
+          width="384"
+          height="384"
+          loading="lazy"
+          decoding="async"
+        >
+        <div class="max-w-xs">
+          <h2 class="mb-2 block font-sans leading-[1.5] tracking-normal text-white antialiased font-bold drop-shadow-lg text-2xl">
+            Ask Jamie
+          </h2>
+          <p class="text-xs text-gray-100 drop-shadow-lg">
+            A friendly AI chat buddy for youth aged 11 to 17. Ask about bullying, online safety, mental health and more.
+          </p>
+        </div>
+      </NuxtLink>
+      <AppCard
+        :item="{
+          _path: '/find-your-chapter',
+          title: 'Find Your Chapter',
+          description: 'See the Rural Crime Watch chapters and zones across Alberta, with contact details for each chapter.',
+          image: '/association-banner.webp',
+        }"
+        class="!min-h-56"
+      />
+    </div>
     <!-- Fraud, Safety and Youth Hub; on tablets the last one spans the full row -->
-    <AppCard v-for="item of crime" :key="item._path" :item="item" class="md:last:col-span-2 lg:last:col-span-1" />
+    <AppCard v-for="item of crime" :key="item._path" :item="item" class="!min-h-56 md:last:col-span-2 lg:last:col-span-1" />
   </main>
 </template>
 
 <style>
+/* Ask Jamie tile: the same purple as the Ask Jamie page */
+.jamie-tile {
+  background: linear-gradient(135deg, #312e81 0%, #6d28d9 55%, #a855f7 100%);
+}
+
 /* .carousel__item {
   min-height: 200px;
   width: 100%;
@@ -364,12 +408,15 @@ onMounted(() => {
   background-color: #e5e7eb;
 }
 
-/* Desktop: rows are 300-400px tall. The carousel is square where that fits
-   and otherwise fills its two rows, so it never overflows into the hub row
-   or leaves a gap below it. */
+/* Desktop: the first two rows (carousel beside Crime Map and Local Support)
+   are 300-400px tall. The carousel is square where that fits and otherwise
+   fills its two rows, so it never overflows into the next row or leaves a gap
+   below it. The rows after that (Jamie and chapter tiles, then the hubs) are
+   a shorter 15rem. */
 @media (min-width: 1024px) {
   .home-grid {
-    grid-auto-rows: minmax(300px, 400px);
+    grid-template-rows: repeat(2, minmax(300px, 400px));
+    grid-auto-rows: 15rem;
   }
   .home-carousel {
     min-height: 100%;
