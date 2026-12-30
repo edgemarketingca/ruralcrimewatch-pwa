@@ -193,13 +193,14 @@ onMounted(() => {
       }"
     />
     <!-- Ask Jamie and Find Your Chapter: a full-width row split 50/50
-         (stacked on phones), above the hub tiles. -->
+         (stacked on phones), above the hub tiles. These two rows are shorter
+         than the carousel's (min 14rem; 15rem rows on desktop, see below). -->
     <div class="col-span-full grid grid-cols-1 md:grid-cols-2 gap-6">
       <!-- Jamie's artwork is a square portrait, so it sits whole beside the
            text on Jamie's purple instead of being cropped as a background. -->
-      <NuxtLink to="/jamie" class="jamie-tile group relative flex w-full h-full min-h-72 flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 overflow-hidden rounded-xl p-6 text-center sm:text-left hover:border border-primary">
+      <NuxtLink to="/jamie" class="jamie-tile group relative flex w-full h-full min-h-56 flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 overflow-hidden rounded-xl p-6 text-center sm:text-left hover:border border-primary">
         <img
-          class="h-32 w-32 sm:h-44 sm:w-44 shrink-0 rounded-xl object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
+          class="h-28 w-28 sm:h-40 sm:w-40 shrink-0 rounded-xl object-cover shadow-lg transition-transform duration-300 group-hover:scale-105"
           :src="image.src(jamieImage, 384)"
           alt=""
           width="384"
@@ -223,10 +224,11 @@ onMounted(() => {
           description: 'See the Rural Crime Watch chapters and zones across Alberta, with contact details for each chapter.',
           image: '/association-banner.webp',
         }"
+        class="!min-h-56"
       />
     </div>
     <!-- Fraud, Safety and Youth Hub; on tablets the last one spans the full row -->
-    <AppCard v-for="item of crime" :key="item._path" :item="item" class="md:last:col-span-2 lg:last:col-span-1" />
+    <AppCard v-for="item of crime" :key="item._path" :item="item" class="!min-h-56 md:last:col-span-2 lg:last:col-span-1" />
   </main>
 </template>
 
@@ -405,12 +407,15 @@ onMounted(() => {
   background-color: #e5e7eb;
 }
 
-/* Desktop: rows are 300-400px tall. The carousel is square where that fits
-   and otherwise fills its two rows, so it never overflows into the hub row
-   or leaves a gap below it. */
+/* Desktop: the first two rows (carousel beside Crime Map and Local Support)
+   are 300-400px tall. The carousel is square where that fits and otherwise
+   fills its two rows, so it never overflows into the next row or leaves a gap
+   below it. The rows after that (Jamie and chapter tiles, then the hubs) are
+   a shorter 15rem. */
 @media (min-width: 1024px) {
   .home-grid {
-    grid-auto-rows: minmax(300px, 400px);
+    grid-template-rows: repeat(2, minmax(300px, 400px));
+    grid-auto-rows: 15rem;
   }
   .home-carousel {
     min-height: 100%;
