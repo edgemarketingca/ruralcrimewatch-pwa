@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// The APRCWA chapter map: chapter locations and the five APRCWA zones. It is
+// The APRCWA chapter map: chapter locations, the five APRCWA zones and RCMP
+// detachment boundaries. It is
 // the same ArcGIS Online map the website shows
 // (ruralcrimewatch.ab.ca/resources/aprcwarcmp-map), drawn with the same Esri
 // component, so edits made to the map in ArcGIS appear here without an app
@@ -10,8 +11,8 @@
 // arcgis.com/apps/Embed iframe was tried first: it drew the map but chapter
 // markers could not be selected.
 //
-// No legend button: the map stores its zones as KML and its chapters as a
-// sketch layer, and neither gives the legend anything to list.
+// The legend button lists the chapter icon and the RCMP detachment outline.
+// (The zones are KML layers, which the legend can't describe.)
 const MAP_ID = '2105fb6c9ea44c9fb594f83b4a8cd88c'
 
 useHead({
@@ -45,6 +46,7 @@ const theme = computed(() => colorMode.value === 'dark' ? 'dark' : 'light')
         :theme="theme"
         center="-114.7157,54.888"
         scale="9244649"
+        legend-enabled
         scroll-enabled
         style="display: block; width: 100%; height: 100%;"
       />
