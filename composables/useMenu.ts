@@ -16,7 +16,7 @@ export async function useMenu() {
     ]
   })
 
-  // Sidebar sections: pages inside the app; "Feature Resources" (Ask Jamie and
+  // Sidebar sections: pages inside the app; "Feature Resources" (Ask Jamie, the chapter map and
   // the two RCMP maps); then links that open another website, under
   // "External Resources".
   const appMenus = computed(() => menus.value.filter(item => !isExternal(item)))

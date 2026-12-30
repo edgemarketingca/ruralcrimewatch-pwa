@@ -32,6 +32,7 @@ export const menu: Menu[] = [
 ]
 
 // Sidebar "Feature Resources" section, between the pages and External Resources.
+// (Ask Jamie, the chapter map and the two RCMP maps.)
 export const featureMenu: Menu[] = [
   {
     title: 'Ask Jamie',
@@ -39,6 +40,13 @@ export const featureMenu: Menu[] = [
     icon: 'ph:chats-circle-duotone',
     target: '_self',
     _path: '/jamie',
+  },
+  {
+    title: 'Find Your Chapter',
+    metatitle: 'Find Your Chapter',
+    icon: 'ph:map-pin-duotone',
+    target: '_self',
+    _path: '/find-your-chapter',
   },
   {
     title: 'RCMP Crime Map',
